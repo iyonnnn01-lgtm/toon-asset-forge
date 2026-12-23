@@ -1,0 +1,5 @@
+{"script":"walk test one two three four five six seven eight nine ten.","set":"yard",
+ "actors":[
+  {"type":"person","pos":[-3.5,0,0],"rot":1.5708,"shirt":"#d9482f","keys":[{"at":0.1,"anim":"walk","to":[3.5,0,0],"dur":4.0}]},
+  {"type":"animal","kind":"tiger","pos":[-3.5,0,1.7],"rot":1.5708,"keys":[{"at":0.1,"anim":"walk","to":[3.5,0,1.7],"dur":4.0}]}],
+ "camera":[{"at":0,"pos":[0,1.1,7.5],"look":[0,0.8,0.8],"fov":40}],"overlays":[]}

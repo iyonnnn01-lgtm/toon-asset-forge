@@ -1,0 +1,43 @@
+========================================================================
+PANDUAN CEPAT: UPLOAD REPO & PAKAI BRUHTESTER_V2 DI 20 AKUN CLAUDE
+========================================================================
+
+1. UPLOAD REPO KE GITHUB (1 KALI SAJA)
+   a) Ekstrak `toon-asset-forge-v3.1-bruhtester.zip`.
+   b) Buat repo baru di github.com (contoh: `toon-asset-forge`, Public atau Private).
+   c) Upload seluruh isi folder `toon-asset-forge` ke branch `main`.
+      PENTING: Aktifkan "Show hidden files" agar `.github/` dan `.claude/` ikut terunggah!
+   d) Buka repo -> Settings -> Actions -> General -> Workflow permissions:
+      pilih "Read and write permissions" -> Save.
+
+2. BUAT 1 FINE-GRAINED GITHUB TOKEN (TANPA ANTHROPIC API KEY)
+   a) Buka github.com/settings/personal-access-tokens/new
+   b) Repository access: "Only select repositories" -> pilih `toon-asset-forge`.
+   c) Permissions:
+      - Contents: Read and write
+      - Actions: Read and write
+   d) Generate token dan simpan baik-baik (JANGAN pernah tulis ke file repo).
+
+3. PASANG SKILL KE 20 AKUN CLAUDE
+   - Ambil file `bruhtester_v2.skill` (tersedia langsung atau di `skill-releases/bruhtester_v2.skill`).
+   - Pasang skill tersebut di tiap akun Claude (Customize / Skills -> Upload skill).
+
+4. CARA MEMERINTAH CLAUDE (TIDAK PERLU BUAT BRANCH / FOLDER MANUAL)
+   Cukup mulai chat baru di akun Claude mana saja dengan format:
+
+   "Gunakan skill bruhtester v2. Repo GitHub render-release saya: USERNAME/toon-asset-forge
+    GH_TOKEN sesi ini: github_pat_xxxx (hanya pakai lewat env var, jangan simpan ke file).
+
+    Tugas:
+    1) Cek dulu kit-catalog.json via `gh_forge.sh catalog`.
+    2) Jika prop/dunia yang dibutuhkan belum ada, buat modul `.js` baru dengan `createAsset(kit, o)`,
+       uji dengan `selftest_asset.py` lalu `gh_forge.sh qa-asset`, periksa 4views.png sampai PASS,
+       lalu terbitkan ke `kit-assets` dengan `gh_forge.sh publish-asset`.
+    3) Rakit storyboard.json memakai modul `.js` tersebut, jalankan `gh_forge.sh qa-video`
+       untuk mengecek sheet.jpg, lalu render MP4 final via `gh_forge.sh render-video` dan beri link MP4-nya."
+
+5. LOKASI HASIL DI GITHUB RELEASES (OTOMATIS PRE-RELEASE)
+   - `support-out` : gambar QA 4-view (`*.4views.png`) & contact sheet video (`*-sheet.jpg`)
+   - `kit-assets`  : gudang `.js` bersama (`*.js`, `*.meta.json`, `kit-catalog.json`) untuk 20 akun
+   - `videos`      : hasil final MP4 1080x1920 (`<slug>.mp4`)
+========================================================================

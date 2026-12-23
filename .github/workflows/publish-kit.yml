@@ -1,0 +1,118 @@
+name: Publish — Verified `.js` Asset to Shared Kit (`kit-assets`)
+
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: "Project branch (e.g. proj-sepatu)"
+        required: true
+        type: string
+      slug:
+        description: "Final Asset ID (e.g. prop-sepatu-v1)"
+        required: true
+        type: string
+      entry:
+        description: "Path to .js asset inside project branch"
+        required: false
+        default: "project/asset.js"
+        type: string
+      cleanup_branch:
+        description: "Delete temporary proj-* branch after publish"
+        required: false
+        default: true
+        type: boolean
+
+concurrency:
+  group: publish-kit-catalog
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    name: QA Gate & Publish ${{ github.event.inputs.slug }}.js
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+
+    steps:
+      - name: Checkout engine from main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Checkout isolated project branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.branch }}
+          path: _proj
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Python Render & QA Dependencies
+        run: |
+          pip install --no-cache-dir playwright numpy opencv-python-headless
+
+      - name: Cache Playwright Chromium
+        id: pw-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-py-${{ runner.os }}-v1
+
+      - name: Install Chromium & OS WebGL Deps
+        run: |
+          if [ "${{ steps.pw-cache.outputs.cache-hit }}" != "true" ]; then
+            playwright install --with-deps chromium
+          else
+            playwright install-deps chromium
+          fi
+
+      - name: Final Selftest & 4-View QA Gate
+        run: |
+          python3 scripts/selftest_asset.py "_proj/${{ github.event.inputs.entry }}"
+          python3 scripts/qa_asset.py "_proj/${{ github.event.inputs.entry }}" \
+            --id "${{ github.event.inputs.slug }}" \
+            --out output/publish
+
+      - name: Update Shared `kit-catalog.json` & Upload to Pre-Release `kit-assets`
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SLUG: ${{ github.event.inputs.slug }}
+        run: |
+          if ! gh release view kit-assets >/dev/null 2>&1; then
+            gh release create kit-assets --prerelease \
+              --title "Shared Bruhtester .JS Asset Kit (Pre-Release)" \
+              --notes "Verified zero-import .js props and worlds shared across all 20 Claude accounts."
+          fi
+          gh release download kit-assets -p "kit-catalog.json" -D output/publish --clobber 2>/dev/null || echo '{"updatedAt":"","assets":{}}' > output/publish/kit-catalog.json
+
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          slug = os.environ["SLUG"]
+          cat_p = Path("output/publish/kit-catalog.json")
+          meta = json.loads(Path(f"output/publish/{slug}.meta.json").read_text())
+          cat = json.loads(cat_p.read_text())
+          cat["updatedAt"] = meta["publishedAt"]
+          cat.setdefault("assets", {})[slug] = meta
+          cat_p.write_text(json.dumps(cat, indent=2) + "\n")
+          PY
+
+          gh release upload kit-assets \
+            "output/publish/${SLUG}.js" \
+            "output/publish/${SLUG}.meta.json" \
+            "output/publish/${SLUG}.4views.png" \
+            "output/publish/${SLUG}.png" \
+            "output/publish/kit-catalog.json" \
+            --clobber
+
+      - name: Cleanup Temporary Project Branch
+        if: ${{ github.event.inputs.cleanup_branch == 'true' && startsWith(github.event.inputs.branch, 'proj-') }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git push origin --delete "${{ github.event.inputs.branch }}" || true

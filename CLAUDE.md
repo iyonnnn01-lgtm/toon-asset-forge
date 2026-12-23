@@ -1,0 +1,58 @@
+---
+name: bruhtester
+description: Make vertical (1080x1920) explainer shorts in the "continuous 3D toon world" look of the codebruh-style reference videos - one persistent cel-shaded 3D world with ink outlines, a roaming camera, realistic-proportion cartoon characters, modular .js props/worlds from the shared toon-asset-forge GitHub kit, bold yellow hook title, tiny 1-2 word white captions and red-X / fast-forward / badge callouts. Use this skill whenever the user gives a narration, voice-over or script and wants a short video, reel, TikTok or "fakta unik" clip in this style, says "bruhtester", "gaya codebruh", "dunia 3D kartun", or asks to create consistent .js 3D assets/worlds or render a storyboard.json.
+---
+
+# bruhtester v2 (Integrated with Toon Asset Forge `.js` Kit)
+
+Self-contained Three.js + Playwright + FFmpeg renderer upgraded with a **modular `.js` asset plugin loader** (`runtime/assets/`) and **GitHub Actions cloud render/QA bridge** (`scripts/gh_forge.sh`, modeled after `render-release`). Works across **20 parallel Claude accounts** using only a transient `GH_TOKEN` (no Anthropic API key, no manual branches or folders). Reply in the user's language (often Indonesian).
+
+## Look (Calibrated Across 12 Reference Videos)
+- **One persistent 3D world per video**, never slides. Camera is a real perspective camera (fov ~38) that *flies* between subjects with eased moves (0.5–0.9 s) and slowly pushes in (~2 %/s) while holding. Open with a high establishing shot that swoops down in the first second.
+- **Toon shading + Ink outlines**: 3-step `MeshToonMaterial` ramp (`kit.mat`), warm key light + hard cast shadows, built-in Depth+Normal ink outlines & subtle paper grain. NEVER use PBR materials (`MeshStandardMaterial`, `MeshPhysicalMaterial`).
+- **12-Video Texture Palette (`kit.tex`)**: `grass`, `planks`, `woodPlanks`, `bricks`, `tiles`, `tileFloor`, `stripes`, `paint`, `plaid`, `tiger*`, plus `wallpaper` (`diamond`, `stripes`, `leaves`, `dots`, `pegboard`), `asphalt`, `gingham`, `hatch` (mechanical cutaways), `copper`, `container`, `cardboard`, `sign`.
+- **Captions & Overlays**: Poppins 600 lowercase white captions with black stroke (1–2 words at 68% height); yellow `#ffc93c` Poppins 800 hook title at ~19%; `ff`, `pill`, `label`, `badge` (`crossed: true`).
+- **Mood**: `night: [[t0, t1]]` shifts to cool blue night + vignette.
+
+## Built-In Modular `.js` Kit (`runtime/assets/`)
+Load any module by listing it in `storyboard.json` under `"assets": ["prop-atm-cutaway-v1.js", ...]`, then use its ID as `set` or actor `type`:
+- **Props & Cutaways**: `prop-wood-drone-v1`, `prop-shipping-container-v1`, `prop-atm-cutaway-v1`, `prop-barrel-grill-v1`, `prop-pickup-truck-v1`, `prop-giant-green-hand-v1`, `prop-alien-v1`.
+- **Worlds (`kind: 'set'`)**: `world-cutaway-room-v1` (dollhouse bedroom), `world-backyard-set-v1` (recurring backyard with gingham table & string lights), `world-parking-lot-v1` (asphalt lot + storefront).
+- **Classic built-ins in `kit.js`**: `person`, `animal` (`tiger|dog|cat`), `yard`, `park`, `room`, `compound`, `studio`, `house`, `building`, `fence`, `table`, `bench`, `sofa`, `pool`, `bars`, `crate`, `cascade`, `arrow`, `sign`.
+
+## Rule: Never Draw Ugly Crude Boxes in `custom` for Hero Props!
+Whenever a video needs a bespoke hero prop, machine cutaway, vehicle, or custom room not already in `runtime/assets/`:
+1. **Check the shared GitHub Kit first** (if user gave `REPO` and `GH_TOKEN`):
+   ```bash
+   GH_TOKEN="$TOKEN" bash scripts/gh_forge.sh catalog <owner/repo>
+   ```
+   If the asset already exists in `kit-assets`, pull it straight into `./proyek/assets/`:
+   ```bash
+   GH_TOKEN="$TOKEN" bash scripts/gh_forge.sh pull <owner/repo> <asset-id> ./proyek/assets
+   ```
+2. **Forge a new zero-import `.js` asset module** if missing:
+   - Scaffold: `bash scripts/gh_forge.sh scaffold ./tmp-asset <slug> <prop|set>`
+   - Author clean multi-part Ligne Claire geometry inside `./tmp-asset/asset.js` using ONLY the injected `kit` parameter (`export const ASSET_META = {...}; export function createAsset(kit, o = {}) { ... }`) — zero `import` statements, zero PBR materials.
+   - Offline check in sandbox: `python3 scripts/selftest_asset.py ./tmp-asset/asset.js`
+   - Cloud 4-view QA on GitHub Actions (auto-creates clean branch `proj-<slug>`):
+     ```bash
+     GH_TOKEN="$TOKEN" bash scripts/gh_forge.sh qa-asset <owner/repo> <slug> ./tmp-asset
+     ```
+   - Open `./tmp-asset/out/<slug>.4views.png` and `./tmp-asset/out/<slug>.qa.json`. Fix any floating parts, clipping, or crude proportions and re-run until `verdict: "PASS"`.
+   - Publish to shared `kit-assets` so all 20 Claude accounts can reuse it (also auto-deletes `proj-<slug>`):
+     ```bash
+     GH_TOKEN="$TOKEN" bash scripts/gh_forge.sh publish-asset <owner/repo> <slug>
+     ```
+   - Copy `./tmp-asset/asset.js` to `./proyek/assets/<slug>.js` and reference `"assets": ["<slug>.js"]` in `storyboard.json`.
+
+## Video Production Workflow (Local OR Cloud GitHub Actions)
+1. Prepare `./proyek/storyboard.json` (plus optional `./proyek/assets/*.js` and `./proyek/vo.mp3` or `vo.wav`).
+2. **If running locally with Chromium**:
+   - Stills & QA: `python3 scripts/qa.py ./proyek/storyboard.json --out qa_out` -> review `qa_out/sheet.jpg` using `agents/qa-reviewer.md` (max 3 rounds until PASS).
+   - Final MP4: `python3 scripts/render.py ./proyek/storyboard.json -o out/final.mp4 [--audio vo.mp3] --jobs 4`.
+3. **If running in Claude Web (no Chromium in sandbox — Cloud Render via GitHub Actions)**:
+   - Cloud QA sheet: `GH_TOKEN="$TOKEN" bash scripts/gh_forge.sh qa-video <owner/repo> <video-slug> ./proyek` -> open `./proyek/out/<video-slug>-sheet.jpg` & review with `agents/qa-reviewer.md`. Fix and re-run until PASS.
+   - Final Cloud MP4: `GH_TOKEN="$TOKEN" bash scripts/gh_forge.sh render-video <owner/repo> <video-slug> ./proyek true` -> give the user the direct download URL from pre-release `videos` (`https://github.com/<owner/repo>/releases/download/videos/<video-slug>.mp4`). Never download huge MP4s into chat.
+
+## Token Hygiene
+Never write `GH_TOKEN` to any file, storyboard, `.js` asset, or git remote URL. Always pass it only via command environment (`GH_TOKEN=...`).

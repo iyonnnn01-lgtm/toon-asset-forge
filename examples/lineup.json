@@ -1,0 +1,148 @@
+{
+ "script": "tiger dog and cub in side profile",
+ "set": "yard",
+ "actors": [
+  {
+   "type": "animal",
+   "kind": "tiger",
+   "pos": [
+    -1.2,
+    0,
+    0
+   ],
+   "rot": 1.57
+  },
+  {
+   "type": "animal",
+   "kind": "tiger",
+   "cub": true,
+   "pos": [
+    0.5,
+    0,
+    0
+   ],
+   "rot": 1.57
+  },
+  {
+   "type": "animal",
+   "kind": "dog",
+   "pos": [
+    2.0,
+    0,
+    0
+   ],
+   "rot": 1.57
+  },
+  {
+   "type": "sofa",
+   "pos": [
+    -3.6,
+    0,
+    -1.5
+   ]
+  },
+  {
+   "type": "table",
+   "pos": [
+    4,
+    0,
+    -1.5
+   ]
+  },
+  {
+   "type": "pool",
+   "pos": [
+    0,
+    0,
+    -4.5
+   ]
+  },
+  {
+   "type": "bench",
+   "pos": [
+    -5,
+    0,
+    1.5
+   ],
+   "rot": 0.5
+  },
+  {
+   "type": "trash",
+   "pos": [
+    5.2,
+    0,
+    1.5
+   ]
+  },
+  {
+   "type": "person",
+   "pos": [
+    0,
+    0,
+    -2.2
+   ],
+   "rot": 0,
+   "shirt": "#d9482f",
+   "anim": "idle"
+  }
+ ],
+ "camera": [
+  {
+   "at": 0,
+   "pos": [
+    0.5,
+    1.0,
+    6.5
+   ],
+   "look": [
+    0.5,
+    0.5,
+    0
+   ]
+  },
+  {
+   "at": 1,
+   "pos": [
+    -2.3,
+    1.3,
+    3.4
+   ],
+   "look": [
+    -1.3,
+    0.5,
+    0
+   ],
+   "move": 0
+  },
+  {
+   "at": 2,
+   "pos": [
+    0,
+    1.62,
+    -0.1
+   ],
+   "look": [
+    0,
+    1.6,
+    -2.2
+   ],
+   "fov": 22,
+   "move": 0
+  },
+  {
+   "at": 3,
+   "pos": [
+    -4.5,
+    2,
+    3.5
+   ],
+   "look": [
+    -1.5,
+    0.5,
+    0
+   ],
+   "move": 0
+  }
+ ],
+ "overlays": []
+}

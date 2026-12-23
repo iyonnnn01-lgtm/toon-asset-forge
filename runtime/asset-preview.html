@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><title>Toon Asset Forge — Bruhtester 4-View Studio</title>
+<style>
+@font-face{font-family:Poppins;font-weight:600;src:url(vendor/poppins-latin-600-normal.woff2)}
+@font-face{font-family:Poppins;font-weight:800;src:url(vendor/poppins-latin-800-normal.woff2)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#93cbe8;font-family:Poppins,sans-serif}
+canvas{display:block;width:100%;height:100%}
+#ui{position:fixed;top:12px;left:12px;background:rgba(255,252,245,.94);border:2px solid #16161a;border-radius:10px;padding:12px;box-shadow:4px 4px 0 #16161a;display:flex;flex-direction:column;gap:8px;z-index:10;width:270px;font-size:12px}
+#ui h1{font-size:14px;font-weight:800}
+#ui select,#ui button{padding:6px 8px;border:1.5px solid #16161a;border-radius:6px;font-family:inherit;font-weight:600;font-size:12px;background:#fff;cursor:pointer}
+#ui button.pri{background:#16161a;color:#fff}
+#meta{font-family:monospace;font-size:10px;background:#f4efe6;padding:6px;border-radius:6px;max-height:160px;overflow:auto;white-space:pre-wrap}
+</style></head>
+<body>
+<div id="ui">
+  <h1>Bruhtester Asset QA Studio</h1>
+  <select id="sel">
+    <option value="prop-wood-drone-v1.js">Prop: Wood Quad Drone</option>
+    <option value="prop-shipping-container-v1.js">Prop: Shipping Container</option>
+    <option value="prop-atm-cutaway-v1.js">Prop: ATM Cutaway</option>
+    <option value="prop-barrel-grill-v1.js">Prop: Barrel BBQ Grill</option>
+    <option value="prop-pickup-truck-v1.js">Prop: Pickup Truck</option>
+    <option value="prop-giant-green-hand-v1.js">Prop: Giant Green Hand</option>
+    <option value="prop-alien-v1.js">Character: Pet Alien</option>
+    <option value="world-cutaway-room-v1.js">World: Cutaway Bedroom</option>
+    <option value="world-backyard-set-v1.js">World: Backyard Set</option>
+    <option value="world-parking-lot-v1.js">World: Parking Lot</option>
+  </select>
+  <button id="btn4" class="pri">Download 4-View QA PNG</button>
+  <pre id="meta">Loading...</pre>
+</div>
+<script type="module">
+import { THREE, kit, mat, tex } from './kit.js';
+
+const params = new URLSearchParams(location.search);
+const isHeadless = params.get('headless') === '1';
+if (isHeadless) document.getElementById('ui').style.display = 'none';
+
+const W = isHeadless ? 1024 : window.innerWidth;
+const H = isHeadless ? 768 : window.innerHeight;
+
+const R = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true });
+R.setSize(W, H);
+R.shadowMap.enabled = true;
+R.shadowMap.type = THREE.PCFShadowMap;
+document.body.prepend(R.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#93cbe8');
+const cam = new THREE.PerspectiveCamera(36, W / H, 0.08, 200);
+
+// Exact bruhtester lighting rig
+const hemi = new THREE.HemisphereLight('#fff6e6', '#7d8fa8', 1.3);
+scene.add(hemi);
+const sun = new THREE.DirectionalLight('#fff0d4', 2.1);
+sun.position.set(6, 11, 7);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -10, right: 10, top: 10, bottom: -10, far: 45 });
+scene.add(sun);
+
+// Ground lawn disc for grounded shadows (hidden when previewing kind === 'set')
+const plinth = new THREE.Mesh(
+  new THREE.CylinderGeometry(6, 6, 0.08, 40),
+  mat('#97d466', tex.grass(3, 3))
+);
+plinth.position.y = -0.04;
+plinth.receiveShadow = true;
+scene.add(plinth);
+
+// Exact bruhtester Depth + Normal Ink Outline + Paper Grain post-process!
+const normalMat = new THREE.MeshNormalMaterial();
+let rtC, rtN, qs, qc, pm;
+
+function initComposer(w, h) {
+  if (rtC) rtC.dispose();
+  if (rtN) rtN.dispose();
+  const mk = (depth) => {
+    const t = new THREE.WebGLRenderTarget(w, h, { samples: 4 });
+    if (depth) t.depthTexture = new THREE.DepthTexture(w, h);
+    return t;
+  };
+  rtC = mk(false);
+  rtN = mk(true);
+  if (!qs) {
+    qs = new THREE.Scene();
+    qc = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+    pm = new THREE.ShaderMaterial({
+      uniforms: {
+        c: { value: rtC.texture },
+        n: { value: rtN.texture },
+        d: { value: rtN.depthTexture },
+        px: { value: new THREE.Vector2(1 / w, 1 / h) }
+      },
+      vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
+      fragmentShader: `uniform sampler2D c,n,d;uniform vec2 px;varying vec2 v;
+        float z(vec2 u){float x=texture2D(d,u).x*2.-1.;return 16./(200.08-x*199.92);}
+        float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+        float no(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
+        void main(){
+          vec2 o=px*1.8;float z0=z(v);
+          float l=z(v-vec2(o.x,0.)),r=z(v+vec2(o.x,0.)),u=z(v+vec2(0.,o.y)),b=z(v-vec2(0.,o.y));
+          float de=step(.007,(abs(l+r-2.*z0)+abs(u+b-2.*z0))/max(z0,.05));
+          vec3 n0=texture2D(n,v).xyz;
+          float ne=step(.3,distance(n0,texture2D(n,v+vec2(o.x,0.)).xyz)+distance(n0,texture2D(n,v+vec2(0.,o.y)).xyz));
+          float e=max(de,ne*step(z0,38.));
+          vec3 col=texture2D(c,v).rgb;
+          col=mix(vec3(dot(col,vec3(.299,.587,.114))),col,.84);
+          col*=.96+.06*no(v/px/34.)+.03*no(v/px/3.);
+          gl_FragColor=vec4(mix(col,vec3(.04,.03,.03),e),1.);
+          #include <colorspace_fragment>
+        }`
+    });
+    qs.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), pm));
+  } else {
+    pm.uniforms.c.value = rtC.texture;
+    pm.uniforms.n.value = rtN.texture;
+    pm.uniforms.d.value = rtN.depthTexture;
+    pm.uniforms.px.value.set(1 / w, 1 / h);
+  }
+}
+
+initComposer(W, H);
+
+function renderPass(activeCam) {
+  R.setRenderTarget(rtC);
+  R.render(scene, activeCam);
+  const hidden = [];
+  scene.traverse((o) => {
+    if (o.isMesh && o.visible && (o.material.isMeshBasicMaterial || o.material.transparent)) {
+      o.visible = false;
+      hidden.push(o);
+    }
+  });
+  const bg = scene.background;
+  scene.background = null;
+  scene.overrideMaterial = normalMat;
+  R.setRenderTarget(rtN);
+  R.render(scene, activeCam);
+  scene.overrideMaterial = null;
+  scene.background = bg;
+  hidden.forEach((o) => (o.visible = true));
+  R.setRenderTarget(null);
+  R.render(qs, qc);
+}
+
+let currentGroup = null;
+let currentMeta = {};
+
+function inspectCurrent() {
+  if (!currentGroup) return null;
+  currentGroup.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(currentGroup);
+  const sz = new THREE.Vector3(), ctr = new THREE.Vector3();
+  box.getSize(sz);
+  box.getCenter(ctr);
+
+  let meshCount = 0, triangleCount = 0, nonToonCount = 0;
+  currentGroup.traverse((o) => {
+    if (!o.isMesh) return;
+    meshCount++;
+    const g = o.geometry;
+    if (g) triangleCount += g.index ? Math.floor(g.index.count / 3) : Math.floor((g.attributes?.position?.count || 0) / 3);
+    const mats = Array.isArray(o.material) ? o.material : [o.material];
+    for (const m of mats) {
+      if (m && !m.isMeshToonMaterial && !m.isMeshBasicMaterial) nonToonCount++;
+    }
+  });
+
+  return {
+    meta: currentMeta,
+    meshCount,
+    triangleCount,
+    nonToonCount,
+    minY: +box.min.y.toFixed(4),
+    boundsMeters: [+sz.x.toFixed(3), +sz.y.toFixed(3), +sz.z.toFixed(3)],
+    center: [+ctr.x.toFixed(3), +ctr.y.toFixed(3), +ctr.z.toFixed(3)],
+    drawCalls: R.info.render.calls
+  };
+}
+
+async function loadAssetUrl(url, opts = {}) {
+  if (currentGroup) scene.remove(currentGroup);
+  const mod = await import(`${url}?t=${Date.now()}`);
+  const fn = mod.createAsset || mod.default;
+  if (typeof fn !== 'function') throw new Error('Asset module must export createAsset(kit, o)');
+  currentMeta = mod.ASSET_META || { id: 'unnamed-asset', kind: 'prop' };
+  currentGroup = fn(kit, opts);
+  plinth.visible = currentMeta.kind !== 'set';
+  scene.add(currentGroup);
+
+  const info = inspectCurrent();
+  const radius = Math.max(...info.boundsMeters, 0.6) * 1.45;
+  const [cx, cy, cz] = info.center;
+  cam.position.set(cx + radius * 1.15, cy + radius * 0.78, cz + radius * 1.25);
+  cam.lookAt(cx, cy, cz);
+  renderPass(cam);
+  const finalInfo = inspectCurrent();
+  document.getElementById('meta').textContent = JSON.stringify(finalInfo, null, 2);
+  return finalInfo;
+}
+
+function renderFourViewDataURL(width = 1280, height = 960) {
+  const tw = Math.floor(width / 2), th = Math.floor(height / 2);
+  R.setSize(tw, th);
+  initComposer(tw, th);
+
+  const info = inspectCurrent();
+  const radius = Math.max(...info.boundsMeters, 0.6) * 1.5;
+  const [cx, cy, cz] = info.center;
+  const tileCam = new THREE.PerspectiveCamera(35, tw / th, 0.08, 200);
+
+  const tiles = [
+    { label: '3/4 PERSPECTIVE', dx: 0, dy: 0, pos: [cx + radius * 1.15, cy + radius * 0.78, cz + radius * 1.25] },
+    { label: 'FRONT', dx: tw, dy: 0, pos: [cx, cy + radius * 0.12, cz + radius * 1.85] },
+    { label: 'SIDE (RIGHT)', dx: 0, dy: th, pos: [cx + radius * 1.85, cy + radius * 0.12, cz] },
+    { label: 'TOP', dx: tw, dy: th, pos: [cx, cy + radius * 1.95, cz + 0.02] }
+  ];
+
+  const out = document.createElement('canvas');
+  out.width = tw * 2;
+  out.height = th * 2;
+  const ctx = out.getContext('2d');
+
+  for (const t of tiles) {
+    tileCam.position.set(...t.pos);
+    tileCam.lookAt(cx, cy, cz);
+    tileCam.updateMatrixWorld();
+    renderPass(tileCam);
+    ctx.drawImage(R.domElement, t.dx, t.dy, tw, th);
+  }
+
+  ctx.strokeStyle = '#16161a';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(tw, 0); ctx.lineTo(tw, th * 2);
+  ctx.moveTo(0, th); ctx.lineTo(tw * 2, th);
+  ctx.stroke();
+
+  ctx.font = '800 18px Poppins,sans-serif';
+  for (const t of tiles) {
+    const m = ctx.measureText(t.label);
+    ctx.fillStyle = 'rgba(255,252,245,.94)';
+    ctx.fillRect(t.dx + 10, t.dy + 10, m.width + 14, 28);
+    ctx.strokeStyle = '#16161a';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(t.dx + 10, t.dy + 10, m.width + 14, 28);
+    ctx.fillStyle = '#16161a';
+    ctx.fillText(t.label, t.dx + 17, t.dy + 30);
+  }
+
+  const foot = `${currentMeta.id || 'asset'} (${currentMeta.kind || 'prop'}) | ${info.boundsMeters.join('x')}m | tris:${info.triangleCount}`;
+  ctx.font = '600 14px monospace';
+  const fm = ctx.measureText(foot);
+  ctx.fillStyle = 'rgba(22,22,26,.9)';
+  ctx.fillRect(tw * 2 - fm.width - 28, th * 2 - 34, fm.width + 20, 26);
+  ctx.fillStyle = '#fff';
+  ctx.fillText(foot, tw * 2 - fm.width - 18, th * 2 - 16);
+
+  R.setSize(W, H);
+  initComposer(W, H);
+  return out.toDataURL('image/png');
+}
+
+function renderHeroDataURL(width = 1024, height = 768) {
+  R.setSize(width, height);
+  initComposer(width, height);
+  const info = inspectCurrent();
+  const radius = Math.max(...info.boundsMeters, 0.6) * 1.48;
+  const [cx, cy, cz] = info.center;
+  const hCam = new THREE.PerspectiveCamera(36, width / height, 0.08, 200);
+  hCam.position.set(cx + radius * 1.15, cy + radius * 0.78, cz + radius * 1.25);
+  hCam.lookAt(cx, cy, cz);
+  renderPass(hCam);
+  const url = R.domElement.toDataURL('image/png');
+  R.setSize(W, H);
+  initComposer(W, H);
+  return url;
+}
+
+window.__loadAsset = loadAssetUrl;
+window.__renderFourView = renderFourViewDataURL;
+window.__renderHero = renderHeroDataURL;
+window.__inspect = inspectCurrent;
+window.__ready = true;
+
+if (!isHeadless) {
+  const sel = document.getElementById('sel');
+  sel.addEventListener('change', () => loadAssetUrl(`./assets/${sel.value}`));
+  document.getElementById('btn4').addEventListener('click', () => {
+    const a = document.createElement('a');
+    a.href = renderFourViewDataURL();
+    a.download = `${currentMeta.id || 'asset'}.4views.png`;
+    a.click();
+  });
+  let angle = 0;
+  loadAssetUrl(`./assets/${sel.value}`);
+  function loop(now) {
+    requestAnimationFrame(loop);
+    if (currentGroup) {
+      currentGroup.userData.tick?.(now * 0.001);
+      angle += 0.006;
+      const info = inspectCurrent();
+      const radius = Math.max(...info.boundsMeters, 0.6) * 1.5;
+      const [cx, cy, cz] = info.center;
+      cam.position.set(cx + Math.sin(angle) * radius * 1.55, cy + radius * 0.72, cz + Math.cos(angle) * radius * 1.55);
+      cam.lookAt(cx, cy, cz);
+      renderPass(cam);
+    }
+  }
+  loop(0);
+}
+</script>
+</body></html>

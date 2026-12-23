@@ -1,0 +1,193 @@
+{
+ "script": "If you put a tiger in your backyard, he will not stay dry. He walks right past the sofa, stares at your pool, and jumps in.",
+ "set": "yard",
+ "actors": [
+  {
+   "type": "pool",
+   "pos": [
+    3.4,
+    0,
+    -1.2
+   ]
+  },
+  {
+   "type": "sofa",
+   "pos": [
+    -2.6,
+    0,
+    -2.6
+   ]
+  },
+  {
+   "type": "person",
+   "pos": [
+    -1.5,
+    0,
+    0.2
+   ],
+   "rot": 0.5,
+   "keys": [
+    {
+     "at": "tiger",
+     "anim": "panic"
+    },
+    {
+     "at": "he",
+     "anim": "point",
+     "rot": 1.3
+    },
+    {
+     "at": "and jumps",
+     "anim": "cheer",
+     "rot": 0.9
+    }
+   ],
+   "plaid": "#1f5f58",
+   "shirt": "#2f8f83",
+   "long": true,
+   "helmet": "#e8662b",
+   "pants": "#6b6f7a"
+  },
+  {
+   "type": "animal",
+   "pos": [
+    0.6,
+    0,
+    0.4
+   ],
+   "rot": -0.4,
+   "hidden": true,
+   "keys": [
+    {
+     "at": "tiger",
+     "show": true
+    },
+    {
+     "at": "he",
+     "anim": "walk",
+     "rot": 1.9,
+     "to": [
+      2.0,
+      0,
+      -0.4
+     ],
+     "dur": 2.4
+    },
+    {
+     "at": "stares",
+     "anim": "idle"
+    },
+    {
+     "at": "and jumps",
+     "anim": "jump",
+     "to": [
+      3.4,
+      -0.25,
+      -1.2
+     ],
+     "rot": 2.2,
+     "dur": 0.7
+    }
+   ],
+   "kind": "tiger"
+  },
+  {
+   "type": "crate",
+   "pos": [
+    -3.6,
+    0,
+    1
+   ],
+   "text": "DRY"
+  }
+ ],
+ "camera": [
+  {
+   "at": 0,
+   "pos": [
+    -7,
+    9,
+    14
+   ],
+   "look": [
+    0,
+    0.5,
+    -2
+   ]
+  },
+  {
+   "at": 0.15,
+   "pos": [
+    1.8,
+    3.3,
+    7.2
+   ],
+   "look": [
+    -0.4,
+    0.9,
+    0
+   ],
+   "move": 0.9
+  },
+  {
+   "at": "he",
+   "pos": [
+    -3.5,
+    3.6,
+    6.8
+   ],
+   "look": [
+    0.6,
+    0.8,
+    -0.8
+   ]
+  },
+  {
+   "at": "stares",
+   "pos": [
+    0.5,
+    4.2,
+    4.6
+   ],
+   "look": [
+    2.8,
+    0.3,
+    -0.9
+   ]
+  },
+  {
+   "at": "and jumps",
+   "pos": [
+    5.8,
+    3,
+    4.2
+   ],
+   "look": [
+    3,
+    0.6,
+    -1
+   ]
+  }
+ ],
+ "overlays": [
+  {
+   "type": "title",
+   "at": 0,
+   "dur": 1.3,
+   "text": "TIGER?"
+  },
+  {
+   "type": "ff",
+   "at": "he",
+   "dur": 1.4
+  },
+  {
+   "type": "badge",
+   "at": "not stay",
+   "dur": 1.2,
+   "icon": "☂",
+   "crossed": true,
+   "y": 30
+  }
+ ]
+}

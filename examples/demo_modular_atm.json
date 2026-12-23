@@ -1,0 +1,105 @@
+{
+  "script": "If you look inside an ATM, four cash cassettes feed bills through orange rollers straight into your hand.",
+  "assets": [
+    "world-parking-lot-v1.js",
+    "prop-atm-cutaway-v1.js",
+    "prop-pickup-truck-v1.js"
+  ],
+  "set": "world-parking-lot-v1",
+  "setOptions": {
+    "sign": "BANK"
+  },
+  "actors": [
+    {
+      "type": "prop-atm-cutaway-v1",
+      "pos": [
+        0,
+        0.14,
+        -4.4
+      ],
+      "rot": 0.15
+    },
+    {
+      "type": "prop-pickup-truck-v1",
+      "pos": [
+        -3.6,
+        0,
+        -1.2
+      ],
+      "rot": 1.45
+    },
+    {
+      "type": "person",
+      "pos": [
+        1.3,
+        0.14,
+        -3.5
+      ],
+      "rot": -0.7,
+      "shirt": "#c84b31",
+      "plaid": "#7a2a1a",
+      "long": true,
+      "keys": [
+        {
+          "at": "four cash",
+          "anim": "point"
+        },
+        {
+          "at": "your hand",
+          "anim": "cheer"
+        }
+      ]
+    }
+  ],
+  "camera": [
+    {
+      "at": 0,
+      "pos": [
+        4.5,
+        4.2,
+        4.0
+      ],
+      "look": [
+        0,
+        1.0,
+        -4.0
+      ]
+    },
+    {
+      "at": 0.2,
+      "pos": [
+        -1.8,
+        1.45,
+        -2.0
+      ],
+      "look": [
+        0,
+        1.05,
+        -4.4
+      ],
+      "move": 0.8
+    },
+    {
+      "at": "four cash",
+      "pos": [
+        -1.6,
+        1.1,
+        -3.5
+      ],
+      "look": [
+        0,
+        0.85,
+        -4.4
+      ],
+      "fov": 32
+    }
+  ],
+  "overlays": [
+    {
+      "type": "title",
+      "at": 0,
+      "dur": 1.4,
+      "text": "INSIDE AN ATM?"
+    }
+  ]
+}

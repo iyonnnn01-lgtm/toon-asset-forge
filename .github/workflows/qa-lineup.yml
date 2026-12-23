@@ -1,0 +1,68 @@
+name: CI — Built-In Kit & Lineup Regression QA
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  regression:
+    name: Audit All Built-in .js Assets & Bruhtester Lineup
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Python Render & QA Dependencies
+        run: |
+          pip install --no-cache-dir playwright numpy opencv-python-headless
+
+      - name: Cache Playwright Chromium
+        id: pw-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-py-${{ runner.os }}-v1
+
+      - name: Install Chromium & OS WebGL Deps
+        run: |
+          if [ "${{ steps.pw-cache.outputs.cache-hit }}" != "true" ]; then
+            playwright install --with-deps chromium
+          else
+            playwright install-deps chromium
+          fi
+
+      - name: Selftest All Built-in Modular .js Assets
+        run: |
+          for f in runtime/assets/*.js; do
+            echo "Checking $f"
+            python3 scripts/selftest_asset.py "$f"
+          done
+
+      - name: Run 4-View WebGL2 QA on All Built-in .js Assets
+        run: python3 scripts/qa_asset.py --all --out output/qa-assets
+
+      - name: Run Bruhtester Lineup & Modular ATM Storyboard QA
+        run: |
+          python3 scripts/qa.py lineup --out output/qa-lineup
+          python3 scripts/qa.py examples/demo_modular_atm.json --out output/qa-modular
+
+      - name: Upload Regression QA Artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa-regression-${{ github.run_number }}
+          path: output/
+          retention-days: 14

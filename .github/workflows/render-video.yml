@@ -1,0 +1,120 @@
+name: Render — Final 1080x1920 MP4 to `videos` Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: "Temporary video branch (e.g. proj-vid-drone)"
+        required: true
+        type: string
+      slug:
+        description: "Output MP4 filename slug"
+        required: true
+        type: string
+      board:
+        description: "Path to storyboard JSON inside project branch"
+        required: false
+        default: "project/storyboard.json"
+        type: string
+      use_tts:
+        description: "Generate espeak-ng voiceover if no audio file is present"
+        required: false
+        default: "true"
+        type: string
+      cleanup_branch:
+        description: "Delete temporary proj-vid-* branch after publish"
+        required: false
+        default: true
+        type: boolean
+
+concurrency:
+  group: render-video-${{ github.event.inputs.branch }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  render:
+    name: Render MP4 (${{ github.event.inputs.slug }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout engine from main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Checkout isolated video project branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.branch }}
+          path: _proj
+
+      - name: Install FFmpeg & espeak-ng
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg espeak-ng
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Python Render & QA Dependencies
+        run: |
+          pip install --no-cache-dir playwright numpy opencv-python-headless
+
+      - name: Cache Playwright Chromium
+        id: pw-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-py-${{ runner.os }}-v1
+
+      - name: Install Chromium & OS WebGL Deps
+        run: |
+          if [ "${{ steps.pw-cache.outputs.cache-hit }}" != "true" ]; then
+            playwright install --with-deps chromium
+          else
+            playwright install-deps chromium
+          fi
+
+      - name: Render 1080x1920 MP4 (Parallel Chunks)
+        env:
+          SLUG: ${{ github.event.inputs.slug }}
+        run: |
+          mkdir -p output/video
+          BOARD="_proj/${{ github.event.inputs.board }}"
+          AUDIO_FLAG=""
+          if [ -f "_proj/project/vo.mp3" ]; then
+            AUDIO_FLAG="--audio _proj/project/vo.mp3"
+          elif [ -f "_proj/project/vo.wav" ]; then
+            AUDIO_FLAG="--audio _proj/project/vo.wav"
+          elif [ "${{ github.event.inputs.use_tts }}" = "true" ]; then
+            python3 scripts/tts_words.py "$BOARD" -o output/video/vo.wav
+            AUDIO_FLAG="--audio output/video/vo.wav"
+          fi
+          ASSETS_FLAG=""
+          if [ -d "_proj/project/assets" ]; then
+            ASSETS_FLAG="--assets-dir _proj/project/assets"
+          fi
+          python3 scripts/render.py "$BOARD" -o "output/video/${SLUG}.mp4" --jobs 2 $AUDIO_FLAG $ASSETS_FLAG
+
+      - name: Publish MP4 to Pre-Release `videos`
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SLUG: ${{ github.event.inputs.slug }}
+        run: |
+          if ! gh release view videos >/dev/null 2>&1; then
+            gh release create videos --prerelease \
+              --title "Rendered 1080x1920 Videos (Pre-Release)" \
+              --notes "Final MP4 videos rendered by bruhtester_v2 + toon-asset-forge."
+          fi
+          gh release upload videos "output/video/${SLUG}.mp4" --clobber
+
+      - name: Cleanup Temporary Video Branch
+        if: ${{ github.event.inputs.cleanup_branch == 'true' && startsWith(github.event.inputs.branch, 'proj-') }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git push origin --delete "${{ github.event.inputs.branch }}" || true

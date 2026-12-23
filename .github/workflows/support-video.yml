@@ -1,0 +1,100 @@
+name: Support — Video Storyboard QA Sheet (`support-out`)
+
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: "Temporary video branch (e.g. proj-vid-drone)"
+        required: true
+        type: string
+      slug:
+        description: "Short video slug"
+        required: true
+        type: string
+      board:
+        description: "Path to storyboard JSON inside project branch"
+        required: false
+        default: "project/storyboard.json"
+        type: string
+
+concurrency:
+  group: support-video-${{ github.event.inputs.branch }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  qa-video:
+    name: Storyboard Contact Sheet QA (${{ github.event.inputs.slug }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout engine from main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Checkout isolated video project branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.branch }}
+          path: _proj
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Python Render & QA Dependencies
+        run: |
+          pip install --no-cache-dir playwright numpy opencv-python-headless
+
+      - name: Cache Playwright Chromium
+        id: pw-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-py-${{ runner.os }}-v1
+
+      - name: Install Chromium & OS WebGL Deps
+        run: |
+          if [ "${{ steps.pw-cache.outputs.cache-hit }}" != "true" ]; then
+            playwright install --with-deps chromium
+          else
+            playwright install-deps chromium
+          fi
+
+      - name: Run Bruhtester Storyboard QA
+        id: vqa
+        continue-on-error: true
+        run: |
+          ASSETS_FLAG=""
+          if [ -d "_proj/project/assets" ]; then
+            ASSETS_FLAG="--assets-dir _proj/project/assets"
+          fi
+          python3 scripts/qa.py "_proj/${{ github.event.inputs.board }}" --out output/vqa $ASSETS_FLAG
+
+      - name: Publish Contact Sheet & Report to `support-out`
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SLUG: ${{ github.event.inputs.slug }}
+        run: |
+          if ! gh release view support-out >/dev/null 2>&1; then
+            gh release create support-out --prerelease --title "Support QA Outputs (Pre-Release)" --notes "QA outputs"
+          fi
+          cp output/vqa/sheet.jpg "output/vqa/${SLUG}-sheet.jpg"
+          cp output/vqa/qa_report.json "output/vqa/${SLUG}-qa_report.json"
+          gh release upload support-out \
+            "output/vqa/${SLUG}-sheet.jpg" \
+            "output/vqa/${SLUG}-qa_report.json" \
+            --clobber
+
+      - name: Upload Artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa-video-${{ github.event.inputs.slug }}-${{ github.run_number }}
+          path: output/vqa/
+          retention-days: 7

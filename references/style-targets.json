@@ -1,0 +1,63 @@
+{
+ "dark_frac": {
+  "p10": 0.0203,
+  "median": 0.0428,
+  "p90": 0.1179
+ },
+ "edge_density": {
+  "p10": 0.0407,
+  "median": 0.0638,
+  "p90": 0.1131
+ },
+ "mean_sat": {
+  "p10": 0.3617,
+  "median": 0.4302,
+  "p90": 0.5067
+ },
+ "mean_luma": {
+  "p10": 0.4485,
+  "median": 0.5572,
+  "p90": 0.6266
+ },
+ "grass_share": {
+  "p10": 0.0001,
+  "median": 0.2654,
+  "p90": 0.454
+ },
+ "luma_std": {
+  "p10": 0.1235,
+  "median": 0.1667,
+  "p90": 0.1976
+ },
+ "_about": "Measured on 60 frames sampled from the 5 reference shorts at 540x960 (caption band y 62-73% excluded). Use p10..p90 as the accepted range.",
+ "caption": {
+  "y_pct": 68,
+  "font": "Poppins 600",
+  "words_per_card": "1-2",
+  "case": "lowercase",
+  "fill": "#ffffff",
+  "stroke": "black"
+ },
+ "hook_title": {
+  "fill": "#ffc93c",
+  "stroke": "black",
+  "y_pct": 19
+ },
+ "human": {
+  "heads_tall": "7-7.5",
+  "head": "tall oval, side-swept hair, tiny dot eyes + brow lines, small nose, ears",
+  "torso": "tapered, wide shoulders, T-shirt with short sleeves",
+  "hands": "visible fingers",
+  "default_colors": {
+   "skin": "#f0b690",
+   "shirt": "#d9482f",
+   "pants": "#2f4f8c",
+   "hair": "#6a4128"
+  }
+ },
+ "tiger": {
+  "body": "sleek long, orange #f08a2c, white belly/cheeks/chest, black tapered stripes from the spine down the flanks, ringed legs",
+  "head": "smaller than body, pointed white muzzle, round ears with dark inner",
+  "tail": "long, ringed black"
+ }
+}

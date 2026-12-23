@@ -1,0 +1,105 @@
+name: Support — 4-View Asset QA (`support-out`)
+
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: "Temporary project branch (e.g. proj-sepatu)"
+        required: true
+        type: string
+      slug:
+        description: "Asset ID / slug (e.g. prop-sepatu-v1)"
+        required: true
+        type: string
+      entry:
+        description: "Path to .js asset inside project branch"
+        required: false
+        default: "project/asset.js"
+        type: string
+
+concurrency:
+  group: support-asset-${{ github.event.inputs.branch }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  qa-asset:
+    name: 4-View Render & QA (${{ github.event.inputs.slug }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+
+    steps:
+      - name: Checkout engine from main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Checkout isolated project branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.branch }}
+          path: _proj
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Python Render & QA Dependencies
+        run: |
+          pip install --no-cache-dir playwright numpy opencv-python-headless
+
+      - name: Cache Playwright Chromium
+        id: pw-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-py-${{ runner.os }}-v1
+
+      - name: Install Chromium & OS WebGL Deps
+        run: |
+          if [ "${{ steps.pw-cache.outputs.cache-hit }}" != "true" ]; then
+            playwright install --with-deps chromium
+          else
+            playwright install-deps chromium
+          fi
+
+      - name: Run Offline Contract Selftest
+        run: python3 scripts/selftest_asset.py "_proj/${{ github.event.inputs.entry }}"
+
+      - name: Run 4-View WebGL2 Render & Pixel QA
+        id: qa
+        continue-on-error: true
+        run: |
+          python3 scripts/qa_asset.py "_proj/${{ github.event.inputs.entry }}" \
+            --id "${{ github.event.inputs.slug }}" \
+            --out output/support
+
+      - name: Publish 4-View PNG & QA JSON to pre-release `support-out`
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SLUG: ${{ github.event.inputs.slug }}
+        run: |
+          if ! gh release view support-out >/dev/null 2>&1; then
+            gh release create support-out --prerelease \
+              --title "Support QA Outputs (Pre-Release)" \
+              --notes "4-view asset stills and video QA contact sheets for Claude inspection."
+          fi
+          gh release upload support-out \
+            "output/support/${SLUG}.4views.png" \
+            "output/support/${SLUG}.qa.json" \
+            --clobber
+
+      - name: Upload Artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa-asset-${{ github.event.inputs.slug }}-${{ github.run_number }}
+          path: output/support/
+          retention-days: 7
+
+      - name: Enforce QA Pass
+        if: steps.qa.outcome == 'failure'
+        run: exit 1
