@@ -7,8 +7,9 @@ re-time it with faster-whisper) for a final cut."""
 import argparse,json,re,subprocess,tempfile,wave,sys
 from pathlib import Path
 import numpy as np
-a=argparse.ArgumentParser();a.add_argument('board');a.add_argument('-o','--out',default='vo.wav');a.add_argument('--voice',default='en-us+f3');a.add_argument('--speed',default='150');a.add_argument('--pitch',default='55');a.add_argument('--gap',type=float,default=.32);a.add_argument('--lead',type=float,default=.3);a.add_argument('--tail',type=float,default=1.8,help='silence after the last word (room for the final beat)');x=a.parse_args()
+a=argparse.ArgumentParser();a.add_argument('board');a.add_argument('-o','--out',default='vo.wav');a.add_argument('--voice',help='espeak-ng voice; default: storyboard "voice", else en-us+f3');a.add_argument('--speed',default='150');a.add_argument('--pitch',default='55');a.add_argument('--gap',type=float,default=.32);a.add_argument('--lead',type=float,default=.3);a.add_argument('--tail',type=float,default=1.8,help='silence after the last word (room for the final beat)');x=a.parse_args()
 bp=Path(x.board);sb=json.loads(bp.read_text());SR=22050
+x.voice=x.voice or sb.get('voice','en-us+f3')
 sents=[s for s in re.findall(r'[^.!?]+[.!?]?',sb['script']) if s.strip()]
 def speak(t,path):subprocess.check_call(['espeak-ng','-v',x.voice,'-s',x.speed,'-p',x.pitch,'-w',path,t])
 def pho_ms(w):
