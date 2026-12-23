@@ -59,32 +59,37 @@ push_clean_branch() {
   echo "Pushed clean isolated branch: ${branch}"
 }
 
+last_run_id() {
+  api GET "/repos/${REPO}/actions/workflows/$1/runs?per_page=1" |
+    python3 -c "import sys,json; r=json.load(sys.stdin).get('workflow_runs',[]); print(r[0]['id'] if r else 0)"
+}
+
+# Waits for the run titled "<workflow> <branch>" newer than $3. Returns non-zero unless it succeeded.
 wait_workflow() {
-  local wf_file="$1"
-  local before_ts="$2"
-  for _ in $(seq 1 48); do
+  local wf_file="$1" title="${1%.yml} $2" after_id="$3"
+  for _ in $(seq 1 ${WAIT_TRIES:-180}); do
     sleep 10
     local info
-    info=$(api GET "/repos/${REPO}/actions/workflows/${wf_file}/runs?per_page=6" | python3 -c "
-import sys, json
-d = json.load(sys.stdin)
-for r in d.get('workflow_runs', []):
-    if r.get('created_at', '') >= '${before_ts}':
-        print(f\"{r['id']}|{r['status']}|{r.get('conclusion') or ''}\")
+    info=$(api GET "/repos/${REPO}/actions/workflows/${wf_file}/runs?per_page=50" | TITLE="$title" AFTER="$after_id" python3 -c "
+import sys, json, os
+for r in json.load(sys.stdin).get('workflow_runs', []):
+    if r['id'] > int(os.environ['AFTER']) and r.get('display_title') == os.environ['TITLE']:
+        print(r['id'], r['status'], r.get('conclusion') or '-')
         break
 ")
     if [ -n "$info" ]; then
-      local rid="${info%%|*}"
-      local rest="${info#*|}"
-      local st="${rest%%|*}"
-      local conc="${rest#*|}"
+      local rid st conc
+      read -r rid st conc <<<"$info"
       echo "  workflow=${wf_file} run=${rid} status=${st} conclusion=${conc}"
       if [ "$st" = "completed" ]; then
-        return 0
+        if [ "$conc" = "success" ]; then return 0; fi
+        echo "ERROR: run failed -> https://github.com/${REPO}/actions/runs/${rid}" >&2
+        return 1
       fi
     fi
   done
-  echo "WARNING: timed out waiting for ${wf_file}; check Actions tab on GitHub." >&2
+  echo "ERROR: timed out waiting for ${wf_file}; check the Actions tab." >&2
+  return 1
 }
 
 download_release_file() {
@@ -179,23 +184,25 @@ case "$CMD" in
     PROJ_DIR=$(cd "$ARG4" && pwd)
     BRANCH="proj-${SLUG}"
     push_clean_branch "$BRANCH" "$PROJ_DIR" "proj(${SLUG}): update .js asset"
-    TS=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
+    LAST=$(last_run_id "support-asset.yml")
     api POST "/repos/${REPO}/actions/workflows/support-asset.yml/dispatches" \
       -d "{\"ref\":\"main\",\"inputs\":{\"branch\":\"${BRANCH}\",\"slug\":\"${SLUG}\"}}" >/dev/null
     echo "Triggered support-asset.yml for ${BRANCH}..."
-    wait_workflow "support-asset.yml" "$TS"
+    RC=0
+    wait_workflow "support-asset.yml" "$BRANCH" "$LAST" || RC=1
     download_release_file "support-out" "${SLUG}.4views.png" "${PROJ_DIR}/out/${SLUG}.4views.png" || true
     download_release_file "support-out" "${SLUG}.qa.json" "${PROJ_DIR}/out/${SLUG}.qa.json" || true
+    exit $RC
     ;;
 
   publish-asset)
     SLUG="$ARG3"
     BRANCH="proj-${SLUG}"
-    TS=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
+    LAST=$(last_run_id "publish-kit.yml")
     api POST "/repos/${REPO}/actions/workflows/publish-kit.yml/dispatches" \
       -d "{\"ref\":\"main\",\"inputs\":{\"branch\":\"${BRANCH}\",\"slug\":\"${SLUG}\",\"cleanup_branch\":\"true\"}}" >/dev/null
     echo "Triggered publish-kit.yml for ${BRANCH}..."
-    wait_workflow "publish-kit.yml" "$TS"
+    wait_workflow "publish-kit.yml" "$BRANCH" "$LAST"
     echo "Published ${SLUG}.js to shared pre-release 'kit-assets'!"
     ;;
 
@@ -204,13 +211,15 @@ case "$CMD" in
     PROJ_DIR=$(cd "$ARG4" && pwd)
     BRANCH="proj-vid-${SLUG}"
     push_clean_branch "$BRANCH" "$PROJ_DIR" "video(${SLUG}): storyboard QA"
-    TS=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
+    LAST=$(last_run_id "support-video.yml")
     api POST "/repos/${REPO}/actions/workflows/support-video.yml/dispatches" \
       -d "{\"ref\":\"main\",\"inputs\":{\"branch\":\"${BRANCH}\",\"slug\":\"${SLUG}\"}}" >/dev/null
     echo "Triggered support-video.yml for ${BRANCH}..."
-    wait_workflow "support-video.yml" "$TS"
+    RC=0
+    wait_workflow "support-video.yml" "$BRANCH" "$LAST" || RC=1
     download_release_file "support-out" "${SLUG}-sheet.jpg" "${PROJ_DIR}/out/${SLUG}-sheet.jpg" || true
     download_release_file "support-out" "${SLUG}-qa_report.json" "${PROJ_DIR}/out/${SLUG}-qa_report.json" || true
+    exit $RC
     ;;
 
   render-video)
@@ -219,11 +228,11 @@ case "$CMD" in
     USE_TTS="${ARG5:-true}"
     BRANCH="proj-vid-${SLUG}"
     push_clean_branch "$BRANCH" "$PROJ_DIR" "video(${SLUG}): final render"
-    TS=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
+    LAST=$(last_run_id "render-video.yml")
     api POST "/repos/${REPO}/actions/workflows/render-video.yml/dispatches" \
       -d "{\"ref\":\"main\",\"inputs\":{\"branch\":\"${BRANCH}\",\"slug\":\"${SLUG}\",\"use_tts\":\"${USE_TTS}\",\"cleanup_branch\":\"true\"}}" >/dev/null
     echo "Triggered render-video.yml for ${BRANCH}..."
-    wait_workflow "render-video.yml" "$TS"
+    wait_workflow "render-video.yml" "$BRANCH" "$LAST"
     echo "Direct MP4 download: https://github.com/${REPO}/releases/download/videos/${SLUG}.mp4"
     ;;
 

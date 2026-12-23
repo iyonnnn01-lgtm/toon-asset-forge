@@ -180,6 +180,25 @@ function inspectCurrent() {
   };
 }
 
+// Camera framing box. Sets carry 70-80 m ground planes and far clouds; framing on those pushes
+// the camera past the 200 m far plane, so frame only the set dressing.
+function frameInfo() {
+  const info = inspectCurrent();
+  if ((currentMeta.kind || 'prop') !== 'set') return info;
+  const box = new THREE.Box3(), part = new THREE.Box3(), s = new THREE.Vector3(), c = new THREE.Vector3();
+  currentGroup.traverse((o) => {
+    if (!o.isMesh) return;
+    part.setFromObject(o);
+    part.getSize(s);
+    part.getCenter(c);
+    if (Math.max(s.x, s.z) < 30 && c.y < 6) box.union(part);
+  });
+  if (box.isEmpty()) return info;
+  box.getSize(s);
+  box.getCenter(c);
+  return { ...info, boundsMeters: s.toArray(), center: c.toArray() };
+}
+
 async function loadAssetUrl(url, opts = {}) {
   if (currentGroup) scene.remove(currentGroup);
   const mod = await import(`${url}?t=${Date.now()}`);
@@ -190,7 +209,7 @@ async function loadAssetUrl(url, opts = {}) {
   plinth.visible = currentMeta.kind !== 'set';
   scene.add(currentGroup);
 
-  const info = inspectCurrent();
+  const info = frameInfo();
   const radius = Math.max(...info.boundsMeters, 0.6) * 1.45;
   const [cx, cy, cz] = info.center;
   cam.position.set(cx + radius * 1.15, cy + radius * 0.78, cz + radius * 1.25);
@@ -207,8 +226,9 @@ function renderFourViewDataURL(width = 1280, height = 960) {
   initComposer(tw, th);
 
   const info = inspectCurrent();
-  const radius = Math.max(...info.boundsMeters, 0.6) * 1.5;
-  const [cx, cy, cz] = info.center;
+  const frame = frameInfo();
+  const radius = Math.max(...frame.boundsMeters, 0.6) * 1.5;
+  const [cx, cy, cz] = frame.center;
   const tileCam = new THREE.PerspectiveCamera(35, tw / th, 0.08, 200);
 
   const tiles = [
@@ -266,7 +286,7 @@ function renderFourViewDataURL(width = 1280, height = 960) {
 function renderHeroDataURL(width = 1024, height = 768) {
   R.setSize(width, height);
   initComposer(width, height);
-  const info = inspectCurrent();
+  const info = frameInfo();
   const radius = Math.max(...info.boundsMeters, 0.6) * 1.48;
   const [cx, cy, cz] = info.center;
   const hCam = new THREE.PerspectiveCamera(36, width / height, 0.08, 200);
@@ -301,7 +321,7 @@ if (!isHeadless) {
     if (currentGroup) {
       currentGroup.userData.tick?.(now * 0.001);
       angle += 0.006;
-      const info = inspectCurrent();
+      const info = frameInfo();
       const radius = Math.max(...info.boundsMeters, 0.6) * 1.5;
       const [cx, cy, cz] = info.center;
       cam.position.set(cx + Math.sin(angle) * radius * 1.55, cy + radius * 0.72, cz + Math.cos(angle) * radius * 1.55);

@@ -8,6 +8,7 @@ Exit code 1 when a hard check fails."""
 import argparse,json,subprocess,sys
 from pathlib import Path
 import cv2,numpy as np
+from render import get_words,resolve
 HERE=Path(__file__).resolve().parent;ROOT=HERE.parent
 T=json.loads((ROOT/'references/style-targets.json').read_text())
 
@@ -17,8 +18,9 @@ def stats(img):
     band=img[612:690];white=((band>235).all(2)).mean();ys=img[:290];yellow=(((ys[...,2]>220)&(ys[...,1]>170)&(ys[...,0]<110))).mean()
     return dict(dark_frac=dark[m].mean(),edge_density=edges[m].mean(),mean_sat=hsv[...,1].mean()/255,mean_luma=g.mean()/255,luma_std=g[m].std()/255,caption_white=white,title_yellow=yellow)
 
-def pick_times(board,dur):
-    b=json.loads(Path(board).read_text());ts=[.4]
+def pick_times(board):
+    sb=json.loads(Path(board).read_text());words=get_words(sb,None);dur=words[-1]['e']+.6
+    b=resolve({k:v for k,v in sb.items() if k not in('words','script')},words);ts=[.4]
     for k in b['camera'][1:]:
         if isinstance(k['at'],(int,float)):ts.append(k['at']+min(k.get('move',.6),.9)+.4)
     for o in b.get('overlays',[]):
@@ -28,8 +30,7 @@ def pick_times(board,dur):
 def main():
     a=argparse.ArgumentParser();a.add_argument('board');a.add_argument('--out',default='qa_out');a.add_argument('--refs');a.add_argument('--times');a.add_argument('--assets-dir');x=a.parse_args()
     board=str(ROOT/'examples/lineup.json') if x.board=='lineup' else x.board;out=Path(x.out);out.mkdir(parents=True,exist_ok=True)
-    dur=60
-    times=[float(t) for t in x.times.split(',')] if x.times else pick_times(board,dur)
+    times=[float(t) for t in x.times.split(',')] if x.times else pick_times(board)
     subprocess.check_call([sys.executable,str(HERE/'render.py'),board,'-o',str(out/'f.mp4'),'--still',','.join(map(str,times))]+(['--assets-dir',x.assets_dir] if x.assets_dir else []),stdout=subprocess.DEVNULL)
     files=sorted(out.glob('f_*.jpg'));rows=[];issues=[];hard=False
     for f in files:

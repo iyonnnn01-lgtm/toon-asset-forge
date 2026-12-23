@@ -1,5 +1,7 @@
 name: Publish — Verified `.js` Asset to Shared Kit (`kit-assets`)
 
+run-name: "publish-kit ${{ inputs.branch }}"
+
 on:
   workflow_dispatch:
     inputs:

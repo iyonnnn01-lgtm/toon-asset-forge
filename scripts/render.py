@@ -132,4 +132,5 @@ def main():
             print(x.out)
         b.close()
     srv.shutdown()
-main()
+if __name__=='__main__':
+    main()

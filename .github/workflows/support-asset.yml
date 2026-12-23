@@ -1,5 +1,7 @@
 name: Support — 4-View Asset QA (`support-out`)
 
+run-name: "support-asset ${{ inputs.branch }}"
+
 on:
   workflow_dispatch:
     inputs:

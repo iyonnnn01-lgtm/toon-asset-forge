@@ -1,5 +1,7 @@
 name: Support — Video Storyboard QA Sheet (`support-out`)
 
+run-name: "support-video ${{ inputs.branch }}"
+
 on:
   workflow_dispatch:
     inputs:

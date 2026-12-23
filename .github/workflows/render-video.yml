@@ -1,5 +1,7 @@
 name: Render — Final 1080x1920 MP4 to `videos` Release
 
+run-name: "render-video ${{ inputs.branch }}"
+
 on:
   workflow_dispatch:
     inputs:
