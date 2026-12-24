@@ -11,7 +11,7 @@ Repository induk bergaya `basedmaxs/render-release` yang menyatukan **pabrik ase
 | `runtime/asset-preview.html` | Studio 4-sudut menggunakan shader & lighting persis `bruhtester` |
 | `scripts/qa_asset.py` & `selftest_asset.py` | QA 4-sudut + cek piksel/outline/grounding otomatis untuk setiap file `.js` baru |
 | `scripts/gh_forge.sh` | Jembatan otomatis `GH_TOKEN` (auto-branch `proj-<slug>`, QA cloud, terbit ke `kit-assets`, render MP4 ke `videos`) |
-| `.github/workflows/` | 5 workflow: `support-asset.yml`, `publish-kit.yml`, `support-video.yml`, `render-video.yml`, `qa-lineup.yml` |
+| `.github/workflows/` | 6 workflow: `release.yml`, `support-asset.yml`, `publish-kit.yml`, `support-video.yml`, `render-video.yml`, `qa-lineup.yml` |
 
 ## Setup Cepat (3 Langkah)
 1. Upload seluruh isi folder repo ini ke repository GitHub-mu (pastikan folder `.github/` dan `.claude/` ikut terunggah).

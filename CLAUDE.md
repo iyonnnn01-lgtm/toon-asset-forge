@@ -47,6 +47,7 @@ Whenever a video needs a bespoke hero prop, machine cutaway, vehicle, or custom 
 
 ## Video Production Workflow (Local OR Cloud GitHub Actions)
 1. Prepare `./proyek/storyboard.json` (plus optional `./proyek/assets/*.js` and `./proyek/vo.mp3` or `vo.wav`).
+   - Cloud TTS (no `vo` file) reads with the espeak-ng voice in the storyboard field `"voice"` (default `en-us+f3`; use `"id"` for Indonesian).
 2. **If running locally with Chromium**:
    - Stills & QA: `python3 scripts/qa.py ./proyek/storyboard.json --out qa_out` -> review `qa_out/sheet.jpg` using `agents/qa-reviewer.md` (max 3 rounds until PASS).
    - Final MP4: `python3 scripts/render.py ./proyek/storyboard.json -o out/final.mp4 [--audio vo.mp3] --jobs 4`.

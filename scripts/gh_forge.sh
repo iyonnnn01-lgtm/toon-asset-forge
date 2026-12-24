@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Unified GitHub Actions render-release bridge for bruhtester_v2 + toon-asset-forge.
 # - ZERO Anthropic API keys needed; uses transient GH_TOKEN (never written to disk/git config).
-# - Auto-creates clean temporary branches (`proj-<slug>` or `proj-vid-<slug>`) keeping ONLY `.github/` + `project/`.
+# - Auto-creates clean temporary branches (`proj-<slug>` or `proj-vid-<slug>`) keeping ONLY `project/` (workflows always run from main).
 # - 20 Claude accounts can forge assets & render MP4s in parallel with ZERO merge conflicts.
 set -euo pipefail
 
@@ -47,13 +47,12 @@ push_clean_branch() {
     git config user.email "claude-forge-bot@users.noreply.github.com"
     git checkout --orphan "$branch" >/dev/null 2>&1
     git rm -rf . >/dev/null 2>&1 || true
-    git checkout main -- .github >/dev/null 2>&1
     mkdir -p project
     cp -R "${src_dir}/." project/
     git add -A
     git commit -m "$msg" >/dev/null 2>&1
     git -c "http.extraHeader=AUTHORIZATION: basic ${auth_b64}" \
-      push --force origin "$branch" >/dev/null 2>&1
+      push --force origin "$branch" >/dev/null
   )
   rm -rf "$work_tmp"
   echo "Pushed clean isolated branch: ${branch}"
