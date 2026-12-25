@@ -20,15 +20,15 @@
   {"at": 0, "pos": [2.6, 2.5, 4.6], "look": [-0.2, 1.2, -2.1]},
   {"at": 0.15, "pos": [0.5, 1.75, 2.6], "look": [-0.15, 1.2, -2.1]},
   {"at": "Jangan", "pos": [-1.9, 1.9, 2.4], "look": [-0.2, 1.15, -2.0]},
-  {"at": "Air langsung", "pos": [0.3, 2.5, 2.2], "look": [0.1, 1.15, -2.15], "blur": 0.7},
+  {"at": "Air langsung", "pos": [-0.1, 2.6, 3.4], "look": [-0.2, 1.2, -2.1], "blur": 0.6},
   {"at": "meledakkan", "pos": [0.4, 1.9, 4.6], "look": [-0.2, 1.4, -2.1], "move": 0.45},
   {"at": "Yang benar", "pos": [1.7, 1.7, 2.0], "look": [-0.05, 1.05, -2.1]},
   {"at": "tutup wajan", "pos": [0.8, 2.6, 3.4], "look": [-0.2, 1.05, -2.1], "orbit": -4},
   {"at": "Tanpa udara", "pos": [-0.4, 1.7, 3.0], "look": [-0.25, 1.1, -2.1]}
  ],
  "fx": [
-  {"type": "fire", "at": 0, "dur": 9.5, "on": "stove", "offset": [0, 1.02, 0], "size": 0.9},
-  {"type": "smoke", "at": 0, "dur": 9.5, "on": "stove", "offset": [0, 1.55, 0], "height": 1.3, "size": 0.14, "color": "#b9bec6", "prewarm": true},
+  {"type": "fire", "at": 0, "until": "tutup wajan+0.65", "on": "stove", "offset": [0, 1.02, 0], "size": 0.9},
+  {"type": "smoke", "at": 0, "until": "tutup wajan+0.65", "on": "stove", "offset": [0, 1.55, 0], "height": 1.3, "size": 0.14, "color": "#b9bec6", "prewarm": true},
   {"type": "forceArrow", "at": "tenggelam", "dur": 1.3, "on": "stove", "offset": [0.34, 1.75, 0.1], "dir": [0, -1, 0], "color": "#5bbdf0", "length": 0.55},
   {"type": "burst", "at": "meledakkan", "dur": 1.2, "on": "stove", "offset": [0, 1.35, 0.1], "size": 0.65},
   {"type": "shake", "at": "meledakkan", "dur": 0.6, "amp": 0.12},
@@ -36,7 +36,7 @@
  ],
  "overlays": [
   {"type": "title", "at": 0.1, "dur": 1.7, "text": "API MINYAK!", "color": "yellow"},
-  {"type": "badge", "at": "siram", "dur": 1.5, "icon": "drop", "crossed": true, "x": 72, "y": 24},
+  {"type": "badge", "at": "siram", "dur": 1.5, "icon": "drop", "crossed": true, "x": 30, "y": 29, "size": 180},
   {"type": "title", "at": "Jangan", "dur": 1.2, "text": "JANGAN!", "color": "red"},
   {"type": "inset", "at": "tenggelam", "dur": 1.9, "on": "stove", "pos": [0.05, 1.75, 0.85], "look": [0, 1.02, 0], "y": 24, "w": 560, "h": 440},
   {"type": "flash", "at": "meledakkan", "dur": 0.25},

@@ -40,18 +40,23 @@ def captions(words):
         if b['s']-a['e']<.35:a['e']=b['s']
     return out
 
+def when(spec,words):
+    """'a box', 'box#2' (second occurrence) or 'a box+0.4' -> seconds."""
+    m=re.match(r'^(.*?)(?:#(\d+))?(?:([+-]\d*\.?\d+))?$',spec);phrase,n,off=m.group(1),m.group(2),float(m.group(3) or 0)
+    p=[norm(x) for x in phrase.split()];ws=[norm(w['w']) for w in words]
+    hits=[i for i in range(len(ws)) if ws[i:i+len(p)]==p];k=int(n or 1)-1
+    if k>=len(hits): raise SystemExit(f"phrase not found in narration: {spec!r}")
+    return round(words[hits[k]]['s']+off,3)
+
 def resolve(node,words):
-    """Every 'at' may be seconds or a spoken phrase ('a box', 'box#2' = second occurrence)."""
+    """Every 'at' may be seconds or a spoken phrase. 'until' (same forms) replaces 'dur' so timing follows the voice."""
     if isinstance(node,list): return [resolve(x,words) for x in node]
     if not isinstance(node,dict): return node
     out={k:resolve(v,words) for k,v in node.items()}
-    if isinstance(out.get('at'),str):
-        m=re.match(r'^(.*?)(?:#(\d+))?(?:([+-]\d*\.?\d+))?$',out['at']);phrase,n,off=m.group(1),m.group(2),float(m.group(3) or 0)
-        p=[norm(x) for x in phrase.split()];ws=[norm(w['w']) for w in words]
-        hits=[i for i in range(len(ws)) if ws[i:i+len(p)]==p]
-        k=int(n or 1)-1
-        if k>=len(hits): raise SystemExit(f"phrase not found in narration: {out['at']!r}")
-        out['at']=round(words[hits[k]]['s']+off,3)
+    if isinstance(out.get('at'),str): out['at']=when(out['at'],words)
+    if 'until' in out:
+        end=when(out['until'],words) if isinstance(out['until'],str) else out['until']
+        out['dur']=round(max(.1,end-out.get('at',0)),3)
     return out
 
 SR=48000

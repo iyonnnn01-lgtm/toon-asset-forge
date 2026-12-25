@@ -44,6 +44,9 @@ jobs:
           ref: ${{ github.event.inputs.branch }}
           path: _proj
 
+      - name: Install FFmpeg & espeak-ng
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg espeak-ng
+
       - name: Setup Python 3.11
         uses: actions/setup-python@v5
         with:
@@ -67,6 +70,15 @@ jobs:
           else
             playwright install-deps chromium
           fi
+
+      - name: Lock the same voiceover timings the final render will use
+        env:
+          BOARD: _proj/${{ github.event.inputs.board }}
+        run: |
+          VO=""
+          for f in _proj/project/vo.mp3 _proj/project/vo.wav; do if [ -f "$f" ]; then VO="$f"; break; fi; done
+          if [ -z "$VO" ]; then VO=/tmp/vo.wav; python3 scripts/tts_words.py "$BOARD" -o "$VO"; fi
+          python3 scripts/render.py "$BOARD" --plan 5 --audio "$VO" >/dev/null
 
       - name: Run Bruhtester Storyboard QA
         id: vqa

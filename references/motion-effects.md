@@ -44,6 +44,9 @@
 | `shake` | camera impact | `amp` |
 Flat rings (`spinArrow`, `blurDisc`) look like a line from eye level: view from above or set `tilt:0.9`.
 
+Use `until` instead of `dur` whenever something must last until a spoken moment (`"until": "close the lid+0.6"`):
+real voiceovers never run at the estimated speed, so fixed seconds drift. This works on `fx`, `overlays` and actor keys.
+
 ## 2D overlays: `overlays[]` = `{type, at, dur, ...}`
 Position with `x,y` (percent) or anchor to the world with `on:"actorId"` / `world:[x,y,z]` + `offset`.
 - `title {text, sub, color, size}` keyword callout; `tag {text, on}` label stuck to an object.
