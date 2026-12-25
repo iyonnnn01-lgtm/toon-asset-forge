@@ -36,7 +36,7 @@
  ],
  "overlays": [
   {"type": "title", "at": 0.1, "dur": 1.7, "text": "API MINYAK!", "color": "yellow"},
-  {"type": "badge", "at": "siram", "dur": 1.5, "icon": "drop", "crossed": true, "x": 30, "y": 29, "size": 180},
+  {"type": "badge", "at": "siram", "dur": 1.5, "icon": "drop", "crossed": true, "x": 66, "y": 27, "size": 180},
   {"type": "title", "at": "Jangan", "dur": 1.2, "text": "JANGAN!", "color": "red"},
   {"type": "inset", "at": "tenggelam", "dur": 1.9, "on": "stove", "pos": [0.05, 1.75, 0.85], "look": [0, 1.02, 0], "y": 24, "w": 560, "h": 440},
   {"type": "flash", "at": "meledakkan", "dur": 0.25},
