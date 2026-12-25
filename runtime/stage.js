@@ -28,7 +28,9 @@ window.__init=async video=>{
   const setFn=sets[V.set||'yard'];if(!setFn)throw new Error('unknown set '+(V.set||'yard'));
   setFn(scene,V.setOptions||{});
   for(const a of V.actors||[]){if(!props[a.type])throw new Error('unknown type '+a.type);const g=props[a.type](a);scene.add(g);
-    const nodes=[];g.traverse(o=>{if(o!==g)nodes.push(o)});actors.push({a,g,nodes,keys:[...(a.keys||[])].sort((x,y)=>x.at-y.at)})}
+    const nodes=[];g.traverse(o=>{if(o!==g)nodes.push(o)});actors.push({a,g,nodes,keys:[...(a.keys||[])].sort((x,y)=>x.at-y.at)});
+    const x=actors[actors.length-1],box=new THREE.Box3();g.position.set(0,0,0);g.rotation.y=0;g.updateMatrixWorld(true);box.setFromObject(g);
+    const sz=box.getSize(new THREE.Vector3()),sc=a.scale||1;x.grip={half:Math.min(.3,sz.x/2/sc),y:sz.y*.35/sc,...(a.grip||{})}} // where hands hold this object
   for(const s of V.fx||[]){if(s.type==='shake')continue;if(!FX[s.type])throw new Error('unknown fx '+s.type+'; known: '+Object.keys(FX).join(', '));const e=FX[s.type](s,kit);e.obj.visible=false;scene.add(e.obj);effects.push({s,...e})}
   const FPS=60,T=Math.ceil((V.duration||40)*FPS)+3;
   for(const x of actors){x.cum=new Float32Array(T);let pv=actorState(x,0).pos,d=0;for(let i=1;i<T;i++){const p=actorState(x,i/FPS).pos;d+=Math.hypot(p[0]-pv[0],p[2]-pv[2]);x.cum[i]=d;pv=p}}
@@ -48,7 +50,7 @@ window.__init=async video=>{
       float l=z(v-vec2(o.x,0.)),r=z(v+vec2(o.x,0.)),u=z(v+vec2(0.,o.y)),b=z(v-vec2(0.,o.y));
       float de=step(.006,(abs(l+r-2.*z0)+abs(u+b-2.*z0))/z0);
       vec3 n0=texture2D(n,v).xyz;float ne=step(.3,distance(n0,texture2D(n,v+vec2(o.x,0.)).xyz)+distance(n0,texture2D(n,v+vec2(0.,o.y)).xyz));
-      float e=max(de,ne*step(z0,28.));
+      float e=max(de,ne*step(z0,28.));if(texture2D(c,v).a<.75)e=0.;
       vec3 col=mix(texture2D(c,v).rgb,vec3(.0018),e);
       float amt=blur*clamp(abs(z0-focus)/max(focus,1.)*1.6-.25,0.,1.);
       if(amt>.01){vec3 s=col;for(int i=1;i<=14;i++){float a=float(i)*2.39996,rr=sqrt(float(i)/14.)*amt*16.;s+=texture2D(c,v+vec2(cos(a),sin(a))*rr*px).rgb;}col=s/15.;}
@@ -61,7 +63,7 @@ window.__init=async video=>{
 
 function actorState(x,t){
   const{a,keys}=x;
-  let pos=a.pos||[0,0,0],rot=a.rot||0,scale=a.scale||1,anim=a.anim||'idle',prev=anim,animAt=-9,face=a.face||'neutral',show=!a.hidden,pop=null,xray=a.xray??1,land=-9,jy=0,tint=null;
+  let pos=a.pos||[0,0,0],rot=a.rot||0,scale=a.scale||1,anim=a.anim||'idle',prev=anim,animAt=-9,face=a.face||'neutral',show=!a.hidden,pop=null,xray=a.xray??1,land=-9,jy=0,tint=null,hold=null,place=null;
   for(const k of keys){
     if(t<k.at)break;const dur=k.dur||.6,u=clamp((t-k.at)/dur),p=(EASE[k.ease]||EASE.sine)(u);
     if(k.to){pos=lerp(pos,k.to,p);if(k.jump){jy+=4*k.jump*u*(1-u);if(u>=1)land=k.at+dur}}
@@ -69,11 +71,30 @@ function actorState(x,t){
     if(k.anim&&k.anim!==anim){prev=anim;anim=k.anim;animAt=k.at}
     if(k.face)face=k.face;if(k.show!==undefined){show=k.show;pop=k.show?k.at:null}
     if(k.tint&&t<k.at+dur)tint={color:k.tint,k:Math.sin(Math.PI*u)};
+    if(k.hold){if(place)pos=place.place;hold=k;place=null}
+    if(k.place)place=k;
   }
+  let grip=null;
+  if(hold){const carried=carry(x,hold,place,t,pos,rot,scale);pos=carried.pos;rot=carried.rot;grip=carried.grip}
+  else if(place){const u=clamp((t-place.at)/(place.dur||.6));pos=lerp(pos,place.place,EASE.sine(u))}
   if(pop!==null)scale*=Math.max(.001,back(clamp((t-pop)/.3)));
   // squash & stretch: stretched in the air, squashed for a moment on landing
   let sx=1,sy=1;if(jy>0){sy=1+Math.min(.12,jy*.12);sx=1-(sy-1)*.5}else{const q=(t-land)/.22;if(q>=0&&q<1){const s=Math.sin(Math.PI*q)*(1-q);sy=1-.28*s;sx=1+.18*s}}
-  return{pos:[pos[0],pos[1]+jy,pos[2]],rot,scale,sx,sy,anim,prev,animAt,face,show,xray,tint};
+  return{pos:[pos[0],pos[1]+jy,pos[2]],rot,scale,sx,sy,anim,prev,animAt,face,show,xray,tint,grip};
+}
+// Object held by a character: hands reach (REACH s), lift to the carry point, follow the holder, then `place` it.
+// Returns the object's position and where the holder's hands must be.
+const REACH=.3,LIFT=.4;
+function carry(x,hold,place,t,from,rot,scale){
+  const h=actorBy(hold.hold);if(!h)throw new Error('hold: no actor with id '+hold.hold);if(h===x||h.keys.some(k=>k.hold))throw new Error('hold: '+hold.hold+' cannot be held itself');
+  const s=actorState(h,t),one=hold.hand==='right'?0:hold.hand==='left'?1:null,off=hold.carry||[one===null?0:(one?.24:-.24),one===null?1.05:.82,one===null?.4:.18];
+  const c=Math.cos(s.rot),n=Math.sin(s.rot),world=(dx,dy,dz)=>[s.pos[0]+(dx*c+dz*n)*s.scale,s.pos[1]+dy*s.scale,s.pos[2]+(-dx*n+dz*c)*s.scale];
+  const gy=x.grip.y*scale,at=world(...off),held=[at[0],at[1]-gy,at[2]];
+  const u=EASE.sine(clamp((t-hold.at-REACH)/(hold.dur||LIFT)));let pos=lerp(from,held,u),r=rot+s.rot*u,w=EASE.sine(clamp((t-hold.at)/REACH));
+  if(place){const q=clamp((t-place.at)/(place.dur||.7));pos=lerp(pos,place.place,EASE.sine(q));pos[1]+=4*(place.arc??.12)*q*(1-q);w*=1-EASE.sine(clamp((t-place.at-(place.dur||.7))/.35));if(q>=1)pos=place.place.slice()}
+  const half=x.grip.half*scale,centre=[pos[0],pos[1]+gy,pos[2]],side=d=>new THREE.Vector3(centre[0]+d*half*c,centre[1],centre[2]-d*half*n);
+  const targets=one===null?[side(-1),side(1)]:one?[null,new THREE.Vector3(...centre)]:[new THREE.Vector3(...centre),null];
+  return{pos,rot:r,grip:w>0?{who:h,targets,w}:null};
 }
 const actorBy=id=>actors.find(x=>x.a.id===id);
 function anchor(o,t){ // world point of an actor (+offset) or of an explicit position
@@ -173,7 +194,10 @@ function inset(o,t){ // rounded picture-in-picture card showing another viewpoin
 }
 
 window.__seek=t=>{
-  for(const x of actors){const s=actorState(x,t),g=x.g;g.visible=s.show;g.position.set(...s.pos);g.rotation.y=s.rot;g.scale.set(s.scale*s.sx,s.scale*s.sy,s.scale*s.sx);poseActor(x,s,t);paint(x,s.xray,s.tint)}
+  const grips=new Map();
+  for(const x of actors){const s=actorState(x,t),g=x.g;g.visible=s.show;g.position.set(...s.pos);g.rotation.y=s.rot;g.scale.set(s.scale*s.sx,s.scale*s.sy,s.scale*s.sx);poseActor(x,s,t);paint(x,s.xray,s.tint);
+    if(s.grip){const q=grips.get(s.grip.who)||{targets:[null,null],weights:[0,0]};s.grip.targets.forEach((p,i)=>{if(p&&s.grip.w>q.weights[i]){q.targets[i]=p;q.weights[i]=s.grip.w}});grips.set(s.grip.who,q)}}
+  for(const[h,q]of grips){if(!h.g.userData.grip)throw new Error('hold: actor '+h.a.id+' has no hands');h.g.userData.grip(q.targets,q.weights)}
   const c=camAt(t);cam.position.set(c.pos[0]+Math.sin(t*.8)*.008,c.pos[1]+Math.sin(t*1.1+1)*.007,c.pos[2]);cam.fov=c.fov;cam.updateProjectionMatrix();cam.lookAt(...c.look);
   for(const s of V.fx||[])if(s.type==='shake'&&t>=s.at&&t<s.at+(s.dur||.5)){const k=(s.amp||.09)*(1-(t-s.at)/(s.dur||.5));cam.position.x+=Math.sin(t*71)*k;cam.position.y+=Math.sin(t*89+2)*k;cam.rotation.z+=Math.sin(t*57)*k*.12}
   cam.updateMatrixWorld();

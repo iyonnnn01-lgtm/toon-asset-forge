@@ -29,6 +29,22 @@
 - Faces: `neutral happy sad angry shocked sleep`.
 - Give every beat a reaction: pose + face + a small move or jump. A character standing still for more than 3 s looks broken.
 
+## Holding, carrying, placing
+Put these keys on the **object** actor, not on the person. The person's arms are solved onto the object automatically
+(they lean for low tables and crouch for things on the floor) and keep holding while the person walks or turns.
+```json
+{"id":"lid","type":"prop-pan-lid-v1","pos":[-1.55,0.9,-2.0],"keys":[
+  {"at":"turn off","hold":"budi"},
+  {"at":"cover the pan","place":[0.25,1.05,-2.2],"dur":0.6,"arc":0.16}]}
+```
+- `hold`: hands reach (0.3 s), then the object lifts to the carry point (`dur`, default 0.4) and follows the holder.
+  Options: `hand` ("right" | "left" for one hand), `carry` [x,y,z] in the holder's local space.
+- `place`: the object moves to that world position, the hands let go when it arrives. To pick it up again use a new `hold`.
+- The holder must stand within about 0.5 m of the object at `hold` and at `place`, facing it (`rot`).
+  Walk them there first; check a side view, because hands cannot reach across a whole room.
+- Grip width and height come from the object's size; override with `"grip": {"half": 0.27, "y": 0.05}` on the object.
+- Phrases that occur twice in the script need `#2` (`"then#2"`).
+
 ## 3D effects: `fx[]` = `{type, at, dur, pos | on:"actorId", offset:[x,y,z], ...}`
 | type | use | options |
 |---|---|---|

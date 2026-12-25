@@ -217,6 +217,26 @@ export const props={
     const legs=[mkLeg(-1),mkLeg(1)];
     if(o.backpack){const bp=G();bp.position.set(0,.3,-.13);torso.add(bp);add(bp,box(.28,.38,.14),mat(o.backpack),0,0,0);for(const x of[-.11,.11])add(torso,box(.04,.5,.03),mat('#2a2f36'),x,.34,.11).rotation.x=.04}
     g.userData.stride=2.3;
+    // grip([rightHandWorld|null, leftHandWorld|null], [w0, w1]): IK the arms onto points, over whatever pose is active.
+    g.userData.grip=(targets,weights)=>{
+      const L1=.3,L2=.31,down=new THREE.Vector3(0,-1,0),used=targets.map((p,i)=>p&&weights[i]>0?i:-1).filter(i=>i>=0);
+      if(!used.length)return;
+      const w=Math.max(...used.map(i=>weights[i]));g.updateMatrixWorld(true);
+      const local=i=>g.worldToLocal(targets[i].clone());
+      const low=Math.min(...used.map(i=>local(i).y)),squat=Math.min(1,Math.max(0,(.8-low)/.55))*w; // bend the knees for low things
+      if(squat>0){legs.forEach(l=>{l.hp.rotation.x+=-1.4*squat;l.kn.rotation.x+=2.1*squat;l.an.rotation.x+=-.7*squat});root.position.y-=.45*squat}
+      const base=torso.rotation.x,far=()=>{g.updateMatrixWorld(true);return used.some(i=>torso.worldToLocal(targets[i].clone()).distanceTo(arms[i].sh.position)>(L1+L2)*.93)};
+      for(let lean=0;lean<=.85&&far();lean+=.05)torso.rotation.x=base+lean*w;
+      g.updateMatrixWorld(true);
+      for(const i of used){const a=arms[i],side=i?1:-1,T=torso.worldToLocal(targets[i].clone()),v=T.clone().sub(a.sh.position);
+        const d=Math.min(L1+L2-.002,Math.max(.08,v.length())),dir=v.normalize(),pole=new THREE.Vector3(side*.8,-1,-.3);
+        pole.addScaledVector(dir,-pole.dot(dir)).normalize();
+        const alpha=Math.acos(Math.min(1,Math.max(-1,(L1*L1+d*d-L2*L2)/(2*L1*d))));
+        const u=dir.clone().multiplyScalar(Math.cos(alpha)).addScaledVector(pole,Math.sin(alpha));
+        const qs=new THREE.Quaternion().setFromUnitVectors(down,u),elbow=a.sh.position.clone().addScaledVector(u,L1);
+        const fore=T.clone().sub(elbow).normalize().applyQuaternion(qs.clone().invert());
+        a.sh.quaternion.slerp(qs,weights[i]);a.el.quaternion.slerp(new THREE.Quaternion().setFromUnitVectors(down,fore),weights[i]);a.wr.quaternion.identity()}
+    };
     g.userData.pose=(anim,t,ph=0,sp=0,face='neutral')=>{
       if((anim==='walk'||anim==='run')&&sp<.06)anim='idle';
       const F={neutral:[.12,.052,1,.004,1],happy:[.02,.058,1.5,.008,1],sad:[-.3,.05,.7,.004,1],angry:[.45,.045,.9,.005,.9],shocked:[.05,.07,.6,.026,1.35],sleep:[.05,.05,.8,.004,.08]}[face]||[.12,.052,1,.004,1];

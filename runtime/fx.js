@@ -9,18 +9,41 @@ const flat = (c, o = 1) => new THREE.MeshBasicMaterial({ color: c, transparent: 
 const inked = c => mat(c, null, { emissive: c, emissiveIntensity: .35 });
 const mesh = (p, geo, m) => { const o = new THREE.Mesh(geo, m); p.add(o); return o; };
 
+// A cloud puff = flat two-tone fill + dark back-face hull. All hulls draw first without depth writes and all fills
+// draw over them, so overlapping puffs merge into one silhouette. Alpha .5 tells the ink pass "no lines here".
+const HULL = new THREE.MeshBasicMaterial({ color: '#1b1613', side: THREE.BackSide, depthWrite: false });
+const cloudMats = new Map();
+function cloudMat(color) {
+  if (!cloudMats.has(color)) cloudMats.set(color, new THREE.ShaderMaterial({ blending: THREE.NoBlending,
+    uniforms: { lit: { value: new THREE.Color(color) }, shade: { value: new THREE.Color(color).multiplyScalar(.66) } },
+    vertexShader: 'varying vec3 n;void main(){n=normalize(normalMatrix*normal);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader: 'uniform vec3 lit,shade;varying vec3 n;void main(){gl_FragColor=vec4(mix(shade,lit,step(-.12,dot(normalize(n),normalize(vec3(.35,.8,.3))))),.5);}' }));
+  return cloudMats.get(color);
+}
+const BALL = new THREE.SphereGeometry(1, 20, 14);
+function cloud(parent, color) {
+  const g = G(), fill = new THREE.Mesh(BALL, cloudMat(color)), hull = new THREE.Mesh(BALL, HULL);
+  hull.renderOrder = 1; fill.renderOrder = 2; fill.userData.noInk = hull.userData.noInk = true; g.add(hull, fill); parent.add(g);
+  g.userData.size = r => { g.scale.setScalar(Math.max(.0001, r)); hull.scale.setScalar(1 + .011 / Math.max(.03, r)); g.visible = r > .004; };
+  return g;
+}
+
 function puffs(spec, { color, n, rise, spread, size, life }) {
-  const obj = G(), r = rng(spec.seed || 21), geo = new THREE.SphereGeometry(1, 14, 10);
-  const P = Array.from({ length: n }, (_, i) => ({ m: mesh(obj, geo, mat(i % 3 ? color : '#8a8f98')), o: i / n, x: r() - .5, z: r() - .5, s: .7 + r() * .6 }));
-  return { obj, update(tau) { for (const p of P) { const k = (tau / life + p.o) % 1, on = tau / life >= p.o || spec.prewarm; p.m.visible = on;
-    p.m.position.set(p.x * spread * (1 + k * 2), k * rise, p.z * spread * (1 + k * 2)); p.m.scale.setScalar(size * p.s * Math.sin(Math.PI * clamp(k * .85 + .08))); } } };
+  const obj = G(), r = rng(spec.seed || 21);
+  const P = Array.from({ length: n }, (_, i) => ({ m: cloud(obj, color), o: i / n, x: r() - .5, z: r() - .5, s: .8 + r() * .45, p: r() * 6 }));
+  return { obj, update(tau) { for (const p of P) { const k = (tau / life + p.o) % 1, on = tau / life >= p.o || spec.prewarm;
+    const grow = Math.min(1, .45 + k * 3) * (.55 + .9 * k) * (k > .78 ? (1 - k) / .22 : 1);
+    p.m.position.set(p.x * spread * (.4 + k * 2) + Math.sin(tau * 1.7 + p.p) * .04 * k + k * k * (spec.drift ?? .18), k * rise, p.z * spread * (.4 + k * 2));
+    p.m.userData.size(on ? size * p.s * grow : 0); } } };
 }
 
 export const FX = {
-  smoke: s => puffs(s, { color: s.color || '#a9adb5', n: s.n || 24, rise: s.height || 2, spread: .26, size: s.size || .24, life: 2.2 }),
-  dust: s => ({ ...(() => { const obj = G(), r = rng(s.seed || 4), geo = new THREE.SphereGeometry(1, 12, 8);
-    const P = Array.from({ length: s.n || 9 }, (_, i) => ({ m: mesh(obj, geo, mat(s.color || '#d9c7a3')), a: i / (s.n || 9) * 6.283 + r(), s: .6 + r() * .7 }));
-    return { obj, update(tau) { const k = clamp(tau / .55); for (const p of P) { p.m.position.set(Math.cos(p.a) * k * .8, .06 + k * .18, Math.sin(p.a) * k * .8); p.m.scale.setScalar((s.size || .14) * p.s * Math.sin(Math.PI * clamp(k * .9 + .1))); } } }; })() }),
+  smoke: s => puffs(s, { color: s.color || '#b9bec6', n: s.n || 26, rise: s.height || 2, spread: .22, size: s.size || .24, life: 2.4 }),
+  dust(spec) {
+    const obj = G(), r = rng(spec.seed || 4), n = spec.n || 11, s = spec.size || .14;
+    const P = Array.from({ length: n }, (_, i) => ({ m: cloud(obj, spec.color || '#d9c7a3'), a: i / n * 6.283 + r() * .5, s: .7 + r() * .6 }));
+    return { obj, update(tau) { const k = clamp(tau / .55); for (const p of P) { p.m.position.set(Math.cos(p.a) * k * .7, .07 + k * .14, Math.sin(p.a) * k * .7); p.m.userData.size(s * p.s * Math.sin(Math.PI * clamp(k * .9 + .1))); } } };
+  },
   fire(spec) {
     const obj = G(), r = rng(spec.seed || 8), s = spec.size || 1;
     const F = Array.from({ length: spec.n || 9 }, (_, i) => { const c = ['#ff5a1f', '#ff9a1f', '#ffd23f'][i % 3];
@@ -32,12 +55,12 @@ export const FX = {
   burst(spec) { // cartoon explosion: flash star, toon puffs, flying shards
     const obj = G(), r = rng(spec.seed || 13), s = spec.size || 1;
     const star = mesh(obj, new THREE.IcosahedronGeometry(.5, 0), flat('#ffe27a', .95));
-    const geo = new THREE.SphereGeometry(1, 14, 10), sg = new THREE.TetrahedronGeometry(.09);
+    const sg = new THREE.TetrahedronGeometry(.09);
     const dir = () => { const a = r() * 6.283, y = r() * .9; return new THREE.Vector3(Math.cos(a), y, Math.sin(a)); };
-    const P = Array.from({ length: 16 }, (_, i) => ({ m: mesh(obj, geo, mat(['#ff7a2f', '#ffb13b', '#8a8f98', '#c9ccd2'][i % 4])), d: dir(), s: .16 + r() * .2 }));
+    const P = Array.from({ length: 16 }, (_, i) => ({ m: cloud(obj, ['#ff7a2f', '#ffb13b', '#8a8f98', '#c9ccd2'][i % 4]), d: dir(), s: .16 + r() * .2 }));
     const S = Array.from({ length: 14 }, () => ({ m: mesh(obj, sg, mat(spec.shard || '#7a5232')), d: dir(), v: 2 + r() * 2.5 }));
     return { obj, update(tau) { const k = clamp(tau / 1.1); star.visible = tau < .14; star.scale.setScalar(s * (.5 + tau * 9)); star.rotation.set(tau * 9, tau * 7, 0);
-      for (const p of P) { p.m.position.copy(p.d).multiplyScalar(s * (.2 + (1 - Math.pow(1 - k, 3)) * 1.1)); p.m.scale.setScalar(s * p.s * Math.max(0, Math.sin(Math.PI * clamp(k * .92 + .08)))); }
+      for (const p of P) { p.m.position.copy(p.d).multiplyScalar(s * (.2 + (1 - Math.pow(1 - k, 3)) * 1.1)); p.m.userData.size(s * p.s * Math.max(0, Math.sin(Math.PI * clamp(k * .92 + .08)))); }
       for (const q of S) { q.m.visible = tau < 1.1; q.m.position.copy(q.d).multiplyScalar(s * q.v * tau); q.m.position.y -= 3.2 * tau * tau; q.m.rotation.set(tau * q.v * 3, tau * 5, 0); } } };
   },
   sparkle(spec) {

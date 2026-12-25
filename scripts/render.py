@@ -97,6 +97,8 @@ def mix_audio(video,total,vo,path):
         for k in a.get('keys',[]):
             if k.get('jump') and k.get('to'): put(k['at']+k.get('dur',.6),'thud',.6)
             elif k.get('show'): put(k['at'],'pop')
+            elif k.get('place'): put(k['at']+k.get('dur',.7),'thud',.7)
+            elif k.get('hold'): put(k['at']+.3,'click')
     for e in video.get('sfx',[]): put(e['at'],e['name'],e.get('gain',1))
     with wave.open(path,'wb') as w:
         w.setnchannels(1);w.setsampwidth(2);w.setframerate(SR);w.writeframes((np.clip(mix,-1,1)*32767).astype(np.int16).tobytes())
