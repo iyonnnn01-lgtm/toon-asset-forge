@@ -188,12 +188,12 @@ export const props={
     add(torso,sph(.2),shirt,0,.53).scale.set(.93,.26,.5);                 // shoulder line
     add(torso,cyl(.045,.052,.12),skin,0,.64);
     add(torso,new THREE.TorusGeometry(.052,.012,8,20),shirt,0,.62,0,Math.PI/2);
-    const eyes=[];const head=G();head.position.set(0,.77,.012);torso.add(head);
+    const eyes=[],brows=[];const head=G();head.position.set(0,.77,.012);torso.add(head);
     const A=.092,B=.125,C=.105;add(head,sph(1),skin).scale.set(A,B,C);
     const onF=(x,y)=>C*Math.sqrt(Math.max(.05,1-(x/A)**2-(y/B)**2));
     for(const x of[-.036,.036]){const e=new THREE.Mesh(sph(1),ink);e.scale.set(.0085,.012,.004);e.position.set(x,.018,onF(x,.018)+.001);head.add(e);eyes.push(e);
-      const br=new THREE.Mesh(box(.03,.006,.004),new THREE.MeshBasicMaterial({color:o.hair?'#2a1a14':'#4a2c1a'}));br.position.set(x,.052,onF(x,.052)+.001);br.rotation.z=x>0?-.12:.12;head.add(br)}
-    const nose=add(head,sph(1),mat(o.skin||'#e9a47c'),0,-.012,onF(0,-.012)+.006);nose.scale.set(.014,.024,.02);
+      const br=new THREE.Mesh(box(.03,.006,.004),new THREE.MeshBasicMaterial({color:o.hair?'#2a1a14':'#4a2c1a'}));br.position.set(x,.052,onF(x,.052)+.001);br.rotation.z=x>0?-.12:.12;head.add(br);brows.push(br)}
+    const nose=add(head,sph(1),mat(o.skin||'#e9a47c'),0,-.012,onF(0,-.012)+.006);nose.scale.set(.014,.024,.02);nose.userData.noInk=true;
     const mouth=new THREE.Mesh(box(.034,.004,.004),ink);mouth.position.set(0,-.062,onF(0,-.062)+.001);head.add(mouth);
     for(const x of[-1,1])add(head,sph(1),skin,x*A*1.0,-.008,-.004).scale.set(.012,.026,.018);
     const hair=add(head,new THREE.SphereGeometry(1,26,16,0,Math.PI*2,0,1.28),hairM,0,.03,-.022,-.62);hair.scale.set(A*1.08,B*1.07,C*1.1);
@@ -217,10 +217,12 @@ export const props={
     const legs=[mkLeg(-1),mkLeg(1)];
     if(o.backpack){const bp=G();bp.position.set(0,.3,-.13);torso.add(bp);add(bp,box(.28,.38,.14),mat(o.backpack),0,0,0);for(const x of[-.11,.11])add(torso,box(.04,.5,.03),mat('#2a2f36'),x,.34,.11).rotation.x=.04}
     g.userData.stride=2.3;
-    g.userData.pose=(anim,t,ph=0,sp=0)=>{
+    g.userData.pose=(anim,t,ph=0,sp=0,face='neutral')=>{
       if((anim==='walk'||anim==='run')&&sp<.06)anim='idle';
+      const F={neutral:[.12,.052,1,.004,1],happy:[.02,.058,1.5,.008,1],sad:[-.3,.05,.7,.004,1],angry:[.45,.045,.9,.005,.9],shocked:[.05,.07,.6,.026,1.35],sleep:[.05,.05,.8,.004,.08]}[face]||[.12,.052,1,.004,1];
+      brows.forEach((br,i)=>{br.rotation.z=(i?-1:1)*F[0];br.position.y=F[1]});mouth.scale.set(F[2],F[3]/.004,1);
       const sw=Math.sin(t*7.5),b=Math.sin(t*2.2),bt=(t+.7)%3.4,bl=bt<.12?Math.sin(bt/.12*Math.PI):0;
-      eyes.forEach(e=>e.scale.y=.012*(1-.93*bl));
+      eyes.forEach(e=>e.scale.y=.012*F[4]*(1-.93*bl));
       for(const a of arms){a.sh.rotation.set(0,0,0);a.el.rotation.set(0,0,0);a.wr.rotation.set(-.12,0,0)}
       for(const l of legs){l.hp.rotation.set(0,0,0);l.kn.rotation.set(0,0,0);l.an.rotation.set(0,0,0)}
       root.position.set(0,0,0);root.rotation.set(0,0,0);torso.rotation.set(0,0,0);torso.scale.set(1,1+b*.008,1);head.rotation.set(0,0,0);
@@ -236,6 +238,15 @@ export const props={
       else if(anim==='point'){arms[1].sh.rotation.x=-1.5;arms[1].el.rotation.x=-.05;arms[1].wr.rotation.x=0;torso.rotation.y=-.15;head.rotation.y=.12}
       else if(anim==='hold'){arms.forEach(a=>{a.sh.rotation.x=-.75;a.el.rotation.x=-1.0})}
       else if(anim==='sit'){legs.forEach(l=>{l.hp.rotation.x=-1.52;l.kn.rotation.x=1.52;l.an.rotation.x=-.1});root.position.y=-.46;torso.rotation.x=.05;arms.forEach(a=>{a.sh.rotation.x=-.5;a.el.rotation.x=-.9})}
+      else if(anim==='crossArms'){arms.forEach((a,i)=>{const s=i?1:-1;a.sh.rotation.x=-.42-i*.05;a.sh.rotation.z=s*.1;a.el.rotation.set(-.35,0,-s*1.62)});head.rotation.x=.06}
+      else if(anim==='handsHead'){arms.forEach((a,i)=>{const s=i?1:-1;a.sh.rotation.set(-.2,0,s*2.5);a.el.rotation.set(-.15,0,s*2.1)});head.rotation.x=.12;head.rotation.y=Math.sin(t*3)*.08}
+      else if(anim==='lookUp'){head.rotation.x=-.52;torso.rotation.x=-.07;head.rotation.y=Math.sin(t*1.3)*.1}
+      else if(anim==='lie'){root.rotation.x=-Math.PI/2;root.position.set(0,.13,.85);torso.scale.set(1,1+b*.02,1)}
+      else if(anim==='crouch'){legs.forEach(l=>{l.hp.rotation.x=-1.5;l.kn.rotation.x=2.25;l.an.rotation.x=-.75});root.position.y=-.48;torso.rotation.x=.45;head.rotation.x=-.3;arms.forEach(a=>{a.sh.rotation.x=-.9;a.el.rotation.x=-.6+sw*.05})}
+      else if(anim==='reach'){arms.forEach((a,i)=>{a.sh.rotation.x=-2.55+Math.sin(t*4+i*2)*.12;a.el.rotation.x=-.1});head.rotation.x=-.4;root.position.y=Math.abs(Math.sin(t*4))*.02}
+      else if(anim==='phone'){arms[1].sh.rotation.x=-.75;arms[1].el.rotation.x=-1.55;head.rotation.x=.32;arms[0].el.rotation.x=-.2}
+      else if(anim==='work'){arms.forEach((a,i)=>{a.sh.rotation.x=-.85+Math.sin(t*9+i*3.14)*.3;a.el.rotation.x=-.9});torso.rotation.x=.24;head.rotation.x=.2}
+      else if(anim==='shiver'){arms.forEach((a,i)=>{const s=i?1:-1;a.sh.rotation.x=-.5;a.el.rotation.set(-.4,0,-s*1.5)});root.position.x=Math.sin(t*46)*.008;torso.rotation.x=.12;head.rotation.z=Math.sin(t*41)*.03}
       else{root.position.y=b*.006;root.position.x=Math.sin(t*.7)*.012;torso.rotation.z=Math.sin(t*.7)*.015;torso.rotation.y=Math.sin(t*.45)*.04;head.rotation.y=Math.sin(t*.9)*.1+Math.sin(t*.31)*.08;head.rotation.x=Math.sin(t*.6)*.03;arms.forEach((a,i)=>{a.sh.rotation.x=Math.sin(t*1.6+i)*.03;a.el.rotation.x=-.14+Math.sin(t*1.6+i)*.02});legs[0].hp.rotation.z=.02;legs[1].hp.rotation.z=-.02}
     };g.userData.pose('idle',0);return g},
 

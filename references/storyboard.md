@@ -1,3 +1,5 @@
+> Motion, effects, overlays, SFX and the 60 fps spec are documented in `motion-effects.md` (it takes precedence).
+
 # storyboard.json
 
 ```json
@@ -7,11 +9,11 @@
  "sky": "#93cbe8",
  "night": [[12.0, 15.5]],
  "actors": [ {actor}, ... ],
- "camera": [ {"at": 0, "pos": [x,y,z], "look": [x,y,z], "fov": 38, "move": 0.6}, ... ],
+ "camera": [ {"at": 0, "pos": [x,y,z], "look": [x,y,z], "fov": 38, "move": 1.1}, ... ],
  "overlays": [ {"type":"title","at":"phrase","dur":1.5,"text":"DRONE?","sub":"optional"} ]
 }
 ```
-Units are metres, y is up, the hero is 1.75 m tall. `at` = seconds or a spoken phrase (`"a box"`, `"box#2"`). Camera key 0 is the establishing shot; each later key flies there in `move` seconds (default 0.6; 0 = hard cut).
+Units are metres, y is up, the hero is 1.75 m tall. `at` = seconds or a spoken phrase (`"a box"`, `"box#2"`). Camera key 0 is the establishing shot; each later key flies there in `move` seconds (default 1.1; 0 = hard cut).
 
 ## Actor
 `{"type": T, "pos":[x,y,z], "rot": radians, "scale": 1, "hidden": true, "anim": "idle", "keys":[{"at":..,"to":[x,y,z],"rot":..,"scale":..,"anim":"walk","dur":1.0,"show":true}]}`

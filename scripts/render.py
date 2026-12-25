@@ -54,44 +54,86 @@ def resolve(node,words):
         out['at']=round(words[hits[k]]['s']+off,3)
     return out
 
+SR=48000
+def sfx_bank():
+    r=np.random.default_rng(1)
+    def tone(dur,f0,f1,decay,amp):
+        x=np.arange(int(dur*SR))/SR;f=f0+(f1-f0)*x/dur
+        return np.sin(2*np.pi*np.cumsum(f)/SR)*np.exp(-x*decay)*np.minimum(1,x/.004)*amp
+    def noise(dur,k,amp,env):
+        x=np.linspace(0,1,int(dur*SR));return np.convolve(r.standard_normal(len(x)),np.ones(k)/k,'same')*env(x)*amp
+    add=lambda a,b:np.pad(a,(0,max(0,len(b)-len(a))))+np.pad(b,(0,max(0,len(a)-len(b))))
+    return {'whoosh':noise(.4,28,.55,lambda x:np.sin(np.pi*x)**2),'pop':tone(.09,420,900,38,.22),
+     'ding':add(tone(.6,1320,1320,7,.16),tone(.6,1980,1980,9,.09)),'sparkle':add(tone(.45,2200,3400,8,.07),tone(.45,2900,4200,10,.05)),
+     'buzz':np.sign(tone(.28,150,120,4,1))*.09,'thud':add(tone(.22,110,55,16,.6),noise(.08,8,.25,lambda x:(1-x)**3)),
+     'boom':add(tone(.9,90,35,4.5,.7),noise(.9,40,1.6,lambda x:(1-x)**3)),'click':noise(.02,2,.25,lambda x:1-x),
+     'rise':tone(.35,300,900,3,.12),'rain':noise(1.0,4,.10,lambda x:np.ones_like(x))}
+FX_SFX={'burst':'boom','dust':'thud','sparkle':'sparkle','spinArrow':'rise','forceArrow':'rise','beam':'rise'}
+OV_SFX={'title':'pop','tag':'pop','pill':'pop','bubble':'pop','counter':'ding','inset':'whoosh','ff':'click','rec':'click','flash':'click','badge':'pop','label':'click','icon':'pop'}
+ICON_SFX={'check':'ding','cross':'buzz','no':'buzz'}
+
 def mix_audio(video,total,vo,path):
-    sr=44100;mix=np.zeros(int(total*sr)+sr);r=np.random.default_rng(1)
-    def put(t,s):
-        i=int(t*sr);s=s[:max(0,len(mix)-i)];mix[i:i+len(s)]+=s
-    n=int(.35*sr);x=np.linspace(0,1,n)
-    whoosh=np.convolve(r.standard_normal(n),np.ones(24)/24,'same')*np.sin(np.pi*x)**2*.45
-    y=np.linspace(0,.09,int(.09*sr));pop=np.sin(2*np.pi*(420+2600*y)*y)*np.exp(-y*40)*.22
+    bank=sfx_bank();mix=np.zeros(int(total*SR)+SR)
+    def put(t,name,gain=1.0):
+        if name not in bank: raise SystemExit(f'unknown sfx {name!r}; known: {", ".join(bank)}')
+        s=bank[name]*gain;i=max(0,int(t*SR));s=s[:max(0,len(mix)-i)];mix[i:i+len(s)]+=s
     for k in video['camera'][1:]:
-        if k.get('move',.6)>0: put(k['at'],whoosh)
-    for o in video.get('overlays',[]): put(o['at'],pop)
+        m=k.get('move',1.1)
+        if m>0: put(k['at']+m*.5-.2,'whoosh',.55 if m>.8 else .8)
+    for o in video.get('overlays',[]):
+        name=o.get('sfx') or (ICON_SFX.get(o.get('icon')) if o['type'] in('icon','badge') else None) or ('buzz' if o.get('crossed') else OV_SFX.get(o['type']))
+        if name and name!='none': put(o['at'],name)
+    for f in video.get('fx',[]):
+        name=f.get('sfx') or FX_SFX.get(f['type'])
+        if f['type']=='rain':
+            for i in range(int(f.get('dur',total))): put(f['at']+i,'rain')
+        elif name and name!='none': put(f['at'],name)
+    for a in video.get('actors',[]):
+        for k in a.get('keys',[]):
+            if k.get('jump') and k.get('to'): put(k['at']+k.get('dur',.6),'thud',.6)
+            elif k.get('show'): put(k['at'],'pop')
+    for e in video.get('sfx',[]): put(e['at'],e['name'],e.get('gain',1))
     with wave.open(path,'wb') as w:
-        w.setnchannels(1);w.setsampwidth(2);w.setframerate(sr);w.writeframes((np.clip(mix,-1,1)*32767).astype(np.int16).tobytes())
+        w.setnchannels(1);w.setsampwidth(2);w.setframerate(SR);w.writeframes((np.clip(mix,-1,1)*32767).astype(np.int16).tobytes())
+
+# Voice + SFX, normalised to the references' loudness (about -20 LUFS), 48 kHz stereo AAC.
+def audio_args(wav,vo,start,first_index):
+    loud='loudnorm=I=-20:TP=-2:LRA=7,aresample=48000'
+    cmd=['-ss',str(start),'-i',wav]
+    if vo: cmd+=['-ss',str(start),'-i',vo,'-filter_complex',f'[{first_index}][{first_index+1}]amix=inputs=2:normalize=0,{loud}[a]']
+    else: cmd+=['-filter_complex',f'[{first_index}]{loud}[a]']
+    return cmd+['-map','0:v','-map','[a]','-c:a','aac','-b:a','192k','-ac','2']
 
 def main():
     a=argparse.ArgumentParser();a.add_argument('board');a.add_argument('-o','--out',default='out.mp4');a.add_argument('--audio')
-    a.add_argument('--still');a.add_argument('--start',type=float,default=0);a.add_argument('--end',type=float);a.add_argument('--fps',type=int,default=30);a.add_argument('--jobs',type=int,default=1,help='parallel chunks (use CPU cores/2)');a.add_argument('--video-only',action='store_true');a.add_argument('--mux-from',help='dir with chunk files p*.mp4 (made with --video-only --start/--end) to join + add audio');a.add_argument('--assets-dir',help='optional dir containing custom .js asset modules served at /assets/');x=a.parse_args()
+    a.add_argument('--still');a.add_argument('--start',type=float,default=0);a.add_argument('--end',type=float);a.add_argument('--fps',type=int,default=60);a.add_argument('--jobs',type=int,default=1,help='parallel chunks (use CPU cores/2)');a.add_argument('--video-only',action='store_true');a.add_argument('--mux-from',help='dir with chunk files p*.mp4 (made with --video-only --start/--end) to join + add audio');a.add_argument('--assets-dir',help='optional dir containing custom .js asset modules served at /assets/');a.add_argument('--plan',type=float,metavar='SECONDS',help='lock word timings into the board and print the chunk list for parallel rendering');x=a.parse_args()
     sb=json.loads(Path(x.board).read_text());words=get_words(sb,x.audio)
+    if x.plan:
+        total=duration(x.audio) if x.audio else words[-1]['e']+.6
+        Path(x.board).write_text(json.dumps({**sb,'words':words},ensure_ascii=False,indent=1))
+        last=int(round(total*x.fps));step=int(round(x.plan*x.fps))
+        print(json.dumps([{'i':f'{n:03d}','start':f/x.fps,'end':min(f+step,last)/x.fps} for n,f in enumerate(range(0,last,step))]));return
     video=resolve({k:v for k,v in sb.items() if k not in('words','script')},words)
     video['captions']=captions(words);video['camera'].sort(key=lambda k:k['at'])
     total=duration(x.audio) if x.audio else words[-1]['e']+.6
     video['duration']=total
+    frame=lambda t:int(round(t*x.fps))
+    def join(parts,end,out):
+        tmp=Path(tempfile.mkdtemp());(tmp/'l.txt').write_text(''.join(f"file '{f.resolve()}'\n" for f in parts));wav=str(tmp/'a.wav');mix_audio(video,total,x.audio,wav)
+        cmd=['ffmpeg','-v','error','-y','-f','concat','-safe','0','-i',str(tmp/'l.txt')]+audio_args(wav,x.audio,x.start,1)
+        subprocess.check_call(cmd+['-c:v','copy','-movflags','+faststart','-t',str(end-x.start),out]);shutil.rmtree(tmp);print(out)
+    end=min(x.end or total,total)
     if x.mux_from:
-        parts=sorted(Path(x.mux_from).glob('p*.mp4'));tmp=Path(tempfile.mkdtemp());(tmp/'l.txt').write_text(''.join(f"file '{f.resolve()}'\n" for f in parts));wav=str(tmp/'a.wav');mix_audio(video,total,x.audio,wav)
-        cmd=['ffmpeg','-v','error','-y','-f','concat','-safe','0','-i',str(tmp/'l.txt'),'-i',wav]
-        if x.audio: cmd+=['-i',x.audio,'-filter_complex','[1][2]amix=inputs=2:normalize=0[a]','-map','0:v','-map','[a]']
-        else: cmd+=['-map','0:v','-map','1:a']
-        subprocess.check_call(cmd+['-c:v','copy','-c:a','aac','-shortest',x.out]);print(x.out);return
+        parts=sorted(Path(x.mux_from).glob('**/p*.mp4'))
+        if not parts: raise SystemExit('no chunk files in '+x.mux_from)
+        join(parts,end,x.out);return
     if x.jobs>1 and not x.still:
-        import sys,os
-        end=min(x.end or total,total);n=x.jobs;edges=[round(x.start+(end-x.start)*i/n*x.fps)/x.fps for i in range(n+1)];tmp=Path(tempfile.mkdtemp());ps=[]
+        import sys
+        n=x.jobs;first,last=frame(x.start),frame(end);edges=[(first+(last-first)*i//n)/x.fps for i in range(n+1)];tmp=Path(tempfile.mkdtemp());ps=[]
         for i in range(n):
-            f=tmp/f'p{i}.mp4';ps.append((subprocess.Popen([sys.executable,__file__,x.board,'-o',str(f),'--start',str(edges[i]),'--end',str(edges[i+1]),'--fps',str(x.fps),'--video-only']+(['--audio',x.audio] if x.audio else [])+(['--assets-dir',x.assets_dir] if x.assets_dir else [])),f))
-        if any(p.wait() for p,_ in ps): raise SystemExit('chunk failed')
-        (tmp/'l.txt').write_text(''.join(f"file '{f}'\n" for _,f in ps));wav=str(tmp/'a.wav');mix_audio(video,total,x.audio,wav)
-        cmd=['ffmpeg','-v','error','-y','-f','concat','-safe','0','-i',str(tmp/'l.txt'),'-ss',str(x.start),'-i',wav]
-        if x.audio: cmd+=['-ss',str(x.start),'-i',x.audio,'-filter_complex','[1][2]amix=inputs=2:normalize=0[a]','-map','0:v','-map','[a]']
-        else: cmd+=['-map','0:v','-map','1:a']
-        subprocess.check_call(cmd+['-c:v','copy','-c:a','aac','-t',str(end-x.start),x.out]);print(x.out);shutil.rmtree(tmp);return
+            f=tmp/f'p{i:03d}.mp4';ps.append((subprocess.Popen([sys.executable,__file__,x.board,'-o',str(f),'--start',str(edges[i]),'--end',str(edges[i+1]),'--fps',str(x.fps),'--video-only']+(['--audio',x.audio] if x.audio else [])+(['--assets-dir',x.assets_dir] if x.assets_dir else [])),f))
+        if any([p.wait() for p,_ in ps]): raise SystemExit('chunk failed')
+        join([f for _,f in ps],end,x.out);shutil.rmtree(tmp);return
     custom_assets=Path(x.assets_dir).resolve() if x.assets_dir else (Path(x.board).resolve().parent/'assets')
     class Q(SimpleHTTPRequestHandler):
         extensions_map={**SimpleHTTPRequestHandler.extensions_map,'.js':'text/javascript'}
@@ -119,14 +161,12 @@ def main():
             for t in x.still.split(','):
                 f=f'{Path(x.out).with_suffix("")}_{float(t):05.2f}.jpg';Path(f).write_bytes(shot(float(t)));print(f)
         else:
-            end=min(x.end or total,total);wav=tempfile.mktemp('.wav');mix_audio(video,total,x.audio,wav)
             cmd=['ffmpeg','-v','error','-y','-f','image2pipe','-framerate',str(x.fps),'-i','-']
             if not x.video_only:
-                cmd+=['-ss',str(x.start),'-i',wav]
-                if x.audio: cmd+=['-ss',str(x.start),'-i',x.audio,'-filter_complex','[1][2]amix=inputs=2:normalize=0[a]','-map','0:v','-map','[a]']
-            cmd+=['-c:v','libx264','-crf','19','-pix_fmt','yuv420p']+(['-an'] if x.video_only else ['-c:a','aac'])+['-t',str(end-x.start),x.out]
+                wav=tempfile.mktemp('.wav');mix_audio(video,total,x.audio,wav);cmd+=audio_args(wav,x.audio,x.start,1)
+            cmd+=['-c:v','libx264','-preset','medium','-crf','18','-pix_fmt','yuv420p','-movflags','+faststart']+(['-an'] if x.video_only else [])+[x.out]
             ff=subprocess.Popen(cmd,stdin=subprocess.PIPE)
-            for f in range(int(x.start*x.fps),int(end*x.fps)): ff.stdin.write(shot(f/x.fps))
+            for f in range(frame(x.start),frame(end)): ff.stdin.write(shot(f/x.fps))
             ff.stdin.close()
             if ff.wait(): raise SystemExit('ffmpeg failed')
             print(x.out)

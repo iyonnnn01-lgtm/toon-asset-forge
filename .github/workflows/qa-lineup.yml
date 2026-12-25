@@ -14,7 +14,7 @@ jobs:
   regression:
     name: Audit All Built-in .js Assets & Bruhtester Lineup
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
 
     steps:
       - name: Checkout repository
@@ -58,6 +58,8 @@ jobs:
         run: |
           python3 scripts/qa.py lineup --out output/qa-lineup
           python3 scripts/qa.py examples/demo_modular_atm.json --out output/qa-modular
+          python3 scripts/qa.py examples/demo_kitchen.json --out output/qa-kitchen --assets-dir runtime/assets
+          python3 scripts/qa.py examples/fx_gallery.json --out output/qa-fx --times 0.6,1.3,2.1,3.2,4.2,4.5,5.4
 
       - name: Upload Regression QA Artifacts
         if: always()

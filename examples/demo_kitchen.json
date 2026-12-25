@@ -1,0 +1,46 @@
+{
+ "voice": "id",
+ "script": "Minyak di wajanmu terbakar? Jangan pernah siram pakai air. Air langsung tenggelam ke bawah minyak, mendidih, lalu meledakkan apinya ke seluruh dapur. Yang benar, matikan kompor, lalu tutup wajan dengan tutup logam. Tanpa udara, apinya mati.",
+ "assets": ["prop-stove-pan-v1.js", "prop-pan-lid-v1.js"],
+ "set": "room",
+ "actors": [
+  {"id": "stove", "type": "prop-stove-pan-v1", "pos": [0.25, 0.02, -2.2]},
+  {"id": "lid", "type": "prop-pan-lid-v1", "pos": [1.25, 0.02, -1.5],
+   "keys": [{"at": "tutup wajan", "to": [0.25, 1.05, -2.2], "jump": 0.75, "dur": 0.7}]},
+  {"id": "budi", "type": "person", "pos": [-0.75, 0.02, -1.85], "rot": 0.55, "anim": "handsHead", "face": "shocked", "shirt": "#3f7fc4",
+   "keys": [
+    {"at": "Jangan", "anim": "think", "face": "sad", "dur": 0.4},
+    {"at": "meledakkan", "anim": "panic", "face": "shocked", "to": [-1.15, 0.02, -1.55], "jump": 0.3, "dur": 0.45},
+    {"at": "Yang benar", "anim": "point", "face": "neutral", "rot": 0.9, "to": [-0.75, 0.02, -1.85], "dur": 0.7},
+    {"at": "tutup wajan", "anim": "reach", "dur": 0.5},
+    {"at": "Tanpa udara", "anim": "crossArms", "face": "happy", "rot": 0.35, "dur": 0.6}
+   ]}
+ ],
+ "camera": [
+  {"at": 0, "pos": [2.6, 2.5, 4.6], "look": [-0.2, 1.2, -2.1]},
+  {"at": 0.15, "pos": [0.5, 1.75, 2.6], "look": [-0.15, 1.2, -2.1]},
+  {"at": "Jangan", "pos": [-1.9, 1.9, 2.4], "look": [-0.2, 1.15, -2.0]},
+  {"at": "Air langsung", "pos": [0.3, 2.5, 2.2], "look": [0.1, 1.15, -2.15], "blur": 0.7},
+  {"at": "meledakkan", "pos": [0.4, 1.9, 4.6], "look": [-0.2, 1.4, -2.1], "move": 0.45},
+  {"at": "Yang benar", "pos": [1.7, 1.7, 2.0], "look": [-0.05, 1.05, -2.1]},
+  {"at": "tutup wajan", "pos": [0.8, 2.6, 3.4], "look": [-0.2, 1.05, -2.1], "orbit": -4},
+  {"at": "Tanpa udara", "pos": [-0.4, 1.7, 3.0], "look": [-0.25, 1.1, -2.1]}
+ ],
+ "fx": [
+  {"type": "fire", "at": 0, "dur": 9.5, "on": "stove", "offset": [0, 1.02, 0], "size": 0.9},
+  {"type": "smoke", "at": 0, "dur": 9.5, "on": "stove", "offset": [0, 1.55, 0], "height": 1.3, "size": 0.14, "color": "#b9bec6", "prewarm": true},
+  {"type": "forceArrow", "at": "tenggelam", "dur": 1.3, "on": "stove", "offset": [0.34, 1.75, 0.1], "dir": [0, -1, 0], "color": "#5bbdf0", "length": 0.55},
+  {"type": "burst", "at": "meledakkan", "dur": 1.2, "on": "stove", "offset": [0, 1.35, 0.1], "size": 0.65},
+  {"type": "shake", "at": "meledakkan", "dur": 0.6, "amp": 0.12},
+  {"type": "sparkle", "at": "apinya mati", "dur": 2.5, "on": "stove", "offset": [0, 1.2, 0.2]}
+ ],
+ "overlays": [
+  {"type": "title", "at": 0.1, "dur": 1.7, "text": "API MINYAK!", "color": "yellow"},
+  {"type": "badge", "at": "siram", "dur": 1.5, "icon": "drop", "crossed": true, "x": 72, "y": 24},
+  {"type": "title", "at": "Jangan", "dur": 1.2, "text": "JANGAN!", "color": "red"},
+  {"type": "inset", "at": "tenggelam", "dur": 1.9, "on": "stove", "pos": [0.05, 1.75, 0.85], "look": [0, 1.02, 0], "y": 24, "w": 560, "h": 440},
+  {"type": "flash", "at": "meledakkan", "dur": 0.25},
+  {"type": "title", "at": "matikan", "dur": 1.3, "text": "MATIKAN", "sub": "KOMPOR", "color": "cream"},
+  {"type": "icon", "at": "apinya mati", "dur": 2.0, "icon": "check", "on": "stove", "offset": [0, 1.75, 0], "size": 190}
+ ]
+}

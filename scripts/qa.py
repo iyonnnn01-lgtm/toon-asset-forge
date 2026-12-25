@@ -25,7 +25,11 @@ def pick_times(board):
         if isinstance(k['at'],(int,float)):ts.append(k['at']+min(k.get('move',.6),.9)+.4)
     for o in b.get('overlays',[]):
         if isinstance(o['at'],(int,float)):ts.append(o['at']+.4)
-    return sorted({round(min(t,dur-.2),2) for t in ts})[:12]
+    for f in b.get('fx',[]): ts.append(f['at']+.35)
+    for a in b.get('actors',[]):
+        ts+=[k['at']+k.get('dur',.6)*.5 for k in a.get('keys',[]) if isinstance(k['at'],(int,float))]
+    ts=sorted({round(min(t,dur-.2),2) for t in ts})
+    return ts if len(ts)<=16 else [ts[i*(len(ts)-1)//15] for i in range(16)]
 
 def main():
     a=argparse.ArgumentParser();a.add_argument('board');a.add_argument('--out',default='qa_out');a.add_argument('--refs');a.add_argument('--times');a.add_argument('--assets-dir');x=a.parse_args()

@@ -1,0 +1,68 @@
+# Motion, effects and output spec (measured from 11 reference Shorts, 2026-12)
+
+## Output spec
+| Item | Reference | Engine default |
+|---|---|---|
+| Frame | 1080x1920 | same |
+| Frame rate | 60 fps, every frame unique (nothing animated "on twos") | 60 |
+| Video | VP9 in WebM/MKV | H.264 MP4 (uploads everywhere) |
+| Audio | 48 kHz stereo, about -19 to -23 LUFS, narration + short SFX, no music bed | AAC 48 kHz stereo, -20 LUFS |
+| Caption | 1-2 words, centre y about 68.5 %, x-height about 46 px, pops from ~80 % in ~4 frames | 82 px Poppins 600 |
+| Keyword title | yellow/cream Poppins 800, ink stroke + hard drop shadow, letters pop one by one | 170 px at y 17 % |
+
+## Camera language (what makes it feel right)
+- One continuous world. Hard cuts are rare (0-3 per 45 s); move the camera instead.
+- A move lasts about **1.1 s** (typical 0.45-1.4 s), eased `easeInOutSine`, roughly one every 2-4 s.
+- Never freeze: push in or out 1-3 %/s while holding; use a slow `orbit` for machines and products.
+- Camera keys: `{at, pos, look, fov=38, move=1.1, ease="sine", push=0.018, orbit=deg_per_s, follow="actorId", blur=0..1}`.
+  With `follow`, `pos` and `look` are offsets from that actor. `blur` defocuses what is far from the look point.
+  `move:0` is a hard cut. Use `move:0.45` for an urgent whip.
+- Portrait framing: at 6 m the frame is only about 2.3 m wide. Keep hero + character within that.
+
+## Actor motion
+`actors[]`: `{id, type, pos, rot, scale, anim, face, keys:[...]}`. Key fields:
+`at, dur=0.6, ease (sine|cubic|linear|out|in|back|bounce), to, rot, scale, anim, face, show`,
+`jump` (arc height in metres, with automatic stretch and landing squash), `spin` (full turns),
+`xray` (0..1 opacity: see inside things), `tint` (colour flash for `dur`).
+- Person anims: `idle walk run talk point think panic cheer crossArms handsHead lookUp lie crouch reach phone work shiver`.
+  Pose changes cross-fade over 0.25 s.
+- Faces: `neutral happy sad angry shocked sleep`.
+- Give every beat a reaction: pose + face + a small move or jump. A character standing still for more than 3 s looks broken.
+
+## 3D effects: `fx[]` = `{type, at, dur, pos | on:"actorId", offset:[x,y,z], ...}`
+| type | use | options |
+|---|---|---|
+| `fire` `smoke` | burning, exhaust, steam | `size`, smoke: `height color prewarm n` |
+| `burst` | explosion / impact | `size`, `shard` colour |
+| `dust` | landing, skid | `size n` |
+| `sparkle` | success, clean, magic | `radius size color` |
+| `rain` `debris` | weather, wind | `n area wind color` |
+| `spinArrow` | rotation direction | `radius dir(1/-1) speed tilt color` |
+| `forceArrow` | push, pull, airflow | `dir:[x,y,z] length color` |
+| `blurDisc` | fast propeller / fan / wheel | `radius speed dir tilt color` |
+| `ripple` `beam` | water, spotlight / abduction | `radius color height` |
+| `shake` | camera impact | `amp` |
+Flat rings (`spinArrow`, `blurDisc`) look like a line from eye level: view from above or set `tilt:0.9`.
+
+## 2D overlays: `overlays[]` = `{type, at, dur, ...}`
+Position with `x,y` (percent) or anchor to the world with `on:"actorId"` / `world:[x,y,z]` + `offset`.
+- `title {text, sub, color, size}` keyword callout; `tag {text, on}` label stuck to an object.
+- `inset {pos, look, fov, w, h, y, title, on}` rounded picture-in-picture close-up of the same world.
+- `badge {icon, crossed}`, `icon {icon, size}`, `bubble {icon|text}` thought bubble. Icons:
+  `question exclaim heart check cross no star clock sun moon cloud drop bolt house phone food money zzz`.
+- `counter {value}` age/day cake, `pill`, `label` (e.g. SLOW MOTION), `ff`, `rec` (viewfinder), `flash`.
+- Mood: `night: [[t0, t1]]`.
+
+## Sound
+SFX are added automatically for camera moves, overlays, effects and jumps. Override per item with `"sfx": "name"`
+or `"sfx": "none"`, or add `"sfx": [{"at": 2.1, "name": "ding", "gain": 0.8}]`.
+Names: `whoosh pop ding sparkle buzz thud boom click rise rain`.
+espeak TTS is a robotic placeholder. For publishable videos supply a real `vo.mp3` / `vo.wav`.
+
+## Pacing recipe (per 10 s of narration)
+3-4 camera shots, 2-4 overlay/effect events synced to spoken words, at least one actor reaction,
+one visual "explain" device (arrow, x-ray, inset, tag) when the script explains how something works.
+
+## Originality
+These notes describe technique and format. Build original characters, props, scripts and branding;
+do not copy another creator's characters, watermark, scripts or footage.

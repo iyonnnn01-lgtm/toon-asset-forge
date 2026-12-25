@@ -37,70 +37,142 @@ permissions:
   contents: write
 
 jobs:
-  render:
-    name: Render MP4 (${{ github.event.inputs.slug }})
+  plan:
+    name: Plan (voiceover + chunk list)
     runs-on: ubuntu-latest
-    timeout-minutes: 45
-
+    timeout-minutes: 15
+    outputs:
+      chunks: ${{ steps.plan.outputs.chunks }}
     steps:
-      - name: Checkout engine from main
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
           ref: main
-
-      - name: Checkout isolated video project branch
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.inputs.branch }}
+          ref: ${{ inputs.branch }}
           path: _proj
-
-      - name: Install FFmpeg & espeak-ng
-        run: sudo apt-get update && sudo apt-get install -y ffmpeg espeak-ng
 
       - name: Setup Python 3.11
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
 
-      - name: Install Python Render & QA Dependencies
+      - name: Install dependencies
         run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg espeak-ng
           pip install --no-cache-dir playwright numpy opencv-python-headless
 
-      - name: Cache Playwright Chromium
-        id: pw-cache
-        uses: actions/cache@v4
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-py-${{ runner.os }}-v1
-
-      - name: Install Chromium & OS WebGL Deps
-        run: |
-          if [ "${{ steps.pw-cache.outputs.cache-hit }}" != "true" ]; then
-            playwright install --with-deps chromium
-          else
-            playwright install-deps chromium
-          fi
-
-      - name: Render 1080x1920 MP4 (Parallel Chunks)
+      - name: Voiceover, word timings, chunk list
+        id: plan
         env:
-          SLUG: ${{ github.event.inputs.slug }}
+          BOARD: _proj/${{ inputs.board }}
+          USE_TTS: ${{ inputs.use_tts }}
+        run: |
+          mkdir -p plan/assets
+          AUDIO=""
+          if [ -f _proj/project/vo.mp3 ]; then cp _proj/project/vo.mp3 plan/; AUDIO="--audio plan/vo.mp3"
+          elif [ -f _proj/project/vo.wav ]; then cp _proj/project/vo.wav plan/; AUDIO="--audio plan/vo.wav"
+          elif [ "$USE_TTS" = "true" ]; then python3 scripts/tts_words.py "$BOARD" -o plan/vo.wav; AUDIO="--audio plan/vo.wav"
+          fi
+          cp "$BOARD" plan/board.json
+          if [ -d _proj/project/assets ]; then cp -R _proj/project/assets/. plan/assets/; fi
+          CHUNKS=$(python3 scripts/render.py plan/board.json --plan 5 $AUDIO)
+          echo "chunks=$CHUNKS" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: plan
+          path: plan/
+          retention-days: 1
+
+  render:
+    name: Frames ${{ matrix.chunk.i }}
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: true
+      max-parallel: 16
+      matrix:
+        chunk: ${{ fromJSON(needs.plan.outputs.chunks) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/download-artifact@v4
+        with:
+          name: plan
+          path: plan
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg espeak-ng
+          pip install --no-cache-dir playwright numpy opencv-python-headless
+
+      - name: Install Chromium
+        run: |
+          for attempt in 1 2 3; do
+            timeout 8m playwright install --with-deps chromium && exit 0
+            echo "Chromium install attempt $attempt failed; retrying"; sleep 20
+          done
+          exit 1
+
+      - name: Render chunk
+        run: |
+          AUDIO=""
+          for f in plan/vo.mp3 plan/vo.wav; do if [ -f "$f" ]; then AUDIO="--audio $f"; break; fi; done
+          ASSETS=""
+          if [ -n "$(ls -A plan/assets 2>/dev/null)" ]; then ASSETS="--assets-dir plan/assets"; fi
+          python3 scripts/render.py plan/board.json -o "p${{ matrix.chunk.i }}.mp4" --video-only \
+            --start "${{ matrix.chunk.start }}" --end "${{ matrix.chunk.end }}" $AUDIO $ASSETS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: chunk-${{ matrix.chunk.i }}
+          path: p${{ matrix.chunk.i }}.mp4
+          retention-days: 1
+
+  publish:
+    name: Join, mix audio, publish (${{ inputs.slug }})
+    needs: [plan, render]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/download-artifact@v4
+        with:
+          name: plan
+          path: plan
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: chunk-*
+          path: chunks
+          merge-multiple: true
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg espeak-ng
+          pip install --no-cache-dir playwright numpy opencv-python-headless
+
+      - name: Join chunks and mix audio
+        env:
+          SLUG: ${{ inputs.slug }}
         run: |
           mkdir -p output/video
-          BOARD="_proj/${{ github.event.inputs.board }}"
-          AUDIO_FLAG=""
-          if [ -f "_proj/project/vo.mp3" ]; then
-            AUDIO_FLAG="--audio _proj/project/vo.mp3"
-          elif [ -f "_proj/project/vo.wav" ]; then
-            AUDIO_FLAG="--audio _proj/project/vo.wav"
-          elif [ "${{ github.event.inputs.use_tts }}" = "true" ]; then
-            python3 scripts/tts_words.py "$BOARD" -o output/video/vo.wav
-            AUDIO_FLAG="--audio output/video/vo.wav"
-          fi
-          ASSETS_FLAG=""
-          if [ -d "_proj/project/assets" ]; then
-            ASSETS_FLAG="--assets-dir _proj/project/assets"
-          fi
-          python3 scripts/render.py "$BOARD" -o "output/video/${SLUG}.mp4" --jobs 2 $AUDIO_FLAG $ASSETS_FLAG
+          AUDIO=""
+          for f in plan/vo.mp3 plan/vo.wav; do if [ -f "$f" ]; then AUDIO="--audio $f"; break; fi; done
+          python3 scripts/render.py plan/board.json --mux-from chunks -o "output/video/${SLUG}.mp4" $AUDIO
+          ffprobe -v error -show_entries stream=codec_name,width,height,r_frame_rate,sample_rate -of compact "output/video/${SLUG}.mp4"
 
       - name: Publish MP4 to Pre-Release `videos`
         env:

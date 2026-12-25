@@ -7,11 +7,15 @@ description: Make vertical (1080x1920) explainer shorts in the "continuous 3D to
 
 Self-contained Three.js + Playwright + FFmpeg renderer upgraded with a **modular `.js` asset plugin loader** (`runtime/assets/`) and **GitHub Actions cloud render/QA bridge** (`scripts/gh_forge.sh`, modeled after `render-release`). Works across **20 parallel Claude accounts** using only a transient `GH_TOKEN` (no Anthropic API key, no manual branches or folders). Reply in the user's language (often Indonesian).
 
-## Look (Calibrated Across 12 Reference Videos)
-- **One persistent 3D world per video**, never slides. Camera is a real perspective camera (fov ~38) that *flies* between subjects with eased moves (0.5–0.9 s) and slowly pushes in (~2 %/s) while holding. Open with a high establishing shot that swoops down in the first second.
+## Read first: `references/motion-effects.md`
+It holds the measured output spec (1080x1920 at 60 fps, text sizes, camera timing, loudness) and every actor pose, 3D effect, overlay and SFX name. Read it before writing any `storyboard.json`. `examples/demo_kitchen.json` is a worked example; `examples/fx_gallery.json` shows the effects.
+
+## Look (Calibrated Across the Reference Videos)
+- **One persistent 3D world per video**, never slides. Real perspective camera (fov ~38) that flies between subjects with sine-eased moves of about 1.1 s and slowly pushes in while holding. Open with a high establishing shot that swoops down in the first second.
 - **Toon shading + Ink outlines**: 3-step `MeshToonMaterial` ramp (`kit.mat`), warm key light + hard cast shadows, built-in Depth+Normal ink outlines & subtle paper grain. NEVER use PBR materials (`MeshStandardMaterial`, `MeshPhysicalMaterial`).
 - **12-Video Texture Palette (`kit.tex`)**: `grass`, `planks`, `woodPlanks`, `bricks`, `tiles`, `tileFloor`, `stripes`, `paint`, `plaid`, `tiger*`, plus `wallpaper` (`diamond`, `stripes`, `leaves`, `dots`, `pegboard`), `asphalt`, `gingham`, `hatch` (mechanical cutaways), `copper`, `container`, `cardboard`, `sign`.
-- **Captions & Overlays**: Poppins 600 lowercase white captions with black stroke (1–2 words at 68% height); yellow `#ffc93c` Poppins 800 hook title at ~19%; `ff`, `pill`, `label`, `badge` (`crossed: true`).
+- **Text**: 1–2 word white captions with ink stroke at 68.5 % height; big keyword titles whose letters pop one by one.
+- **Explain visually**: react with pose + face, and use `fx` (fire, burst, rain, arrows, blur discs...), actor `xray`, and overlays (`inset`, `tag`, `badge`, `bubble`) on the spoken word.
 - **Mood**: `night: [[t0, t1]]` shifts to cool blue night + vignette.
 
 ## Built-In Modular `.js` Kit (`runtime/assets/`)
@@ -50,10 +54,13 @@ Whenever a video needs a bespoke hero prop, machine cutaway, vehicle, or custom 
    - Cloud TTS (no `vo` file) reads with the espeak-ng voice in the storyboard field `"voice"` (default `en-us+f3`; use `"id"` for Indonesian).
 2. **If running locally with Chromium**:
    - Stills & QA: `python3 scripts/qa.py ./proyek/storyboard.json --out qa_out` -> review `qa_out/sheet.jpg` using `agents/qa-reviewer.md` (max 3 rounds until PASS).
-   - Final MP4: `python3 scripts/render.py ./proyek/storyboard.json -o out/final.mp4 [--audio vo.mp3] --jobs 4`.
+   - Final MP4: `python3 scripts/render.py ./proyek/storyboard.json -o out/final.mp4 [--audio vo.mp3] --jobs 4`, then `python3 scripts/check_spec.py out/final.mp4`. Rendering is 60 fps (about 1 s per frame per core without a GPU), so prefer the cloud route for anything longer than a few seconds.
 3. **If running in Claude Web (no Chromium in sandbox — Cloud Render via GitHub Actions)**:
    - Cloud QA sheet: `GH_TOKEN="$TOKEN" bash scripts/gh_forge.sh qa-video <owner/repo> <video-slug> ./proyek` -> open `./proyek/out/<video-slug>-sheet.jpg` & review with `agents/qa-reviewer.md`. Fix and re-run until PASS.
-   - Final Cloud MP4: `GH_TOKEN="$TOKEN" bash scripts/gh_forge.sh render-video <owner/repo> <video-slug> ./proyek true` -> give the user the direct download URL from pre-release `videos` (`https://github.com/<owner/repo>/releases/download/videos/<video-slug>.mp4`). Never download huge MP4s into chat.
+   - Final Cloud MP4: `GH_TOKEN="$TOKEN" bash scripts/gh_forge.sh render-video <owner/repo> <video-slug> ./proyek true` -> give the user the direct download URL from pre-release `videos` (`https://github.com/<owner/repo>/releases/download/videos/<video-slug>.mp4`). Never download huge MP4s into chat. The cloud render splits the video into 5 s chunks on parallel runners.
+
+## Originality
+The reference videos define format and technique only. Make original characters, props, scripts and branding; do not copy another creator's characters, watermark, script or footage, and do not upload their videos to the repo.
 
 ## Token Hygiene
 Never write `GH_TOKEN` to any file, storyboard, `.js` asset, or git remote URL. Always pass it only via command environment (`GH_TOKEN=...`).

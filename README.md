@@ -19,3 +19,6 @@ Repository induk bergaya `basedmaxs/render-release` yang menyatukan **pabrik ase
 3. Pasang **`skill-releases/bruhtester_v2.skill`** ke ke-20 akun Claude, lalu buat 1 Fine-Grained `GH_TOKEN` khusus repo ini (`Contents: Read and write`, `Actions: Read and write`).
 
 Lihat **`SETUP_20_AKUN.txt`** untuk panduan lengkap pemakaian harian di ke-20 akun Claude.
+
+## Output & motion
+1080x1920, 60 fps, H.264 + 48 kHz stereo at about -20 LUFS. See [`references/motion-effects.md`](references/motion-effects.md) for the camera, pose, effect, overlay and SFX reference, and `examples/demo_kitchen.json` for a worked storyboard. Cloud renders run 5 s chunks in parallel. Verify a file with `python3 scripts/check_spec.py video.mp4`.

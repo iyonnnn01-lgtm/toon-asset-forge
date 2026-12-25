@@ -1,0 +1,40 @@
+{
+ "script": "one two three four five six seven eight nine ten eleven twelve",
+ "set": "park",
+ "actors": [
+  {"id": "a", "type": "person", "pos": [-0.9, 0, -1.5], "anim": "lookUp",
+   "keys": [{"at": 1.0, "anim": "crossArms", "face": "angry"}, {"at": 2.0, "anim": "handsHead", "face": "shocked", "tint": "#ff3b2f", "dur": 0.8}, {"at": 3.0, "anim": "crouch", "face": "sad"}, {"at": 4.0, "anim": "lie", "face": "sleep"}, {"at": 5.0, "anim": "phone", "face": "happy"}]},
+  {"id": "b", "type": "person", "pos": [0.9, 0, -1.5], "anim": "work", "shirt": "#3f7fc4",
+   "keys": [{"at": 1.5, "anim": "reach"}, {"at": 2.5, "anim": "shiver"}, {"at": 3.5, "to": [0.9, 0, -0.9], "jump": 0.6, "spin": 1, "dur": 0.8}, {"at": 4.5, "xray": 0.3}]}
+ ],
+ "camera": [
+  {"at": 0, "pos": [0, 2.2, 6.2], "look": [0, 1.1, -1.5]},
+  {"at": 3.0, "pos": [2.6, 2.4, 5.4], "look": [0, 1.0, -1.5], "orbit": -6}
+ ],
+ "fx": [
+  {"type": "rain", "at": 0, "dur": 6, "pos": [0, 0, -1]},
+  {"type": "debris", "at": 0, "dur": 6, "pos": [0, 0, -1]},
+  {"type": "fire", "at": 0, "dur": 3, "pos": [-1.8, 0, -1]},
+  {"type": "smoke", "at": 0, "dur": 6, "pos": [1.9, 0, -2], "prewarm": true},
+  {"type": "dust", "at": 4.3, "dur": 0.7, "pos": [0.9, 0, -0.9]},
+  {"type": "burst", "at": 1.2, "dur": 1.2, "pos": [0, 1.8, -2]},
+  {"type": "sparkle", "at": 2, "dur": 2, "pos": [0, 1.4, -1]},
+  {"type": "spinArrow", "at": 0.5, "dur": 5, "on": "a", "offset": [0, 2.1, 0], "tilt": 0.9},
+  {"type": "blurDisc", "at": 0.5, "dur": 5, "on": "b", "offset": [0, 2.15, 0], "tilt": 0.9},
+  {"type": "forceArrow", "at": 0.5, "dur": 5, "pos": [0, 0.1, -0.6]},
+  {"type": "ripple", "at": 0, "dur": 6, "pos": [-1.1, 0.02, 0.3]},
+  {"type": "beam", "at": 3, "dur": 3, "pos": [-2, 0, -2.5]}
+ ],
+ "overlays": [
+  {"type": "title", "at": 0.1, "dur": 1.4, "text": "EFFECTS", "sub": "GALLERY"},
+  {"type": "rec", "at": 1.6, "dur": 1.2},
+  {"type": "ff", "at": 2.9, "dur": 0.8, "y": 8},
+  {"type": "label", "at": 2.9, "dur": 0.8, "text": "SLOW MOTION", "y": 13},
+  {"type": "bubble", "at": 3.0, "dur": 1.0, "icon": "heart", "on": "a", "offset": [0, 2.4, 0]},
+  {"type": "counter", "at": 4.0, "dur": 1.0, "value": "13", "x": 50, "y": 17},
+  {"type": "pill", "at": 4.0, "dur": 1.0, "text": "5 MORE MINUTES!", "y": 32},
+  {"type": "inset", "at": 5.0, "dur": 1.2, "pos": [0, 1.7, 1.2], "look": [0.9, 1.4, -1.2], "title": "CLOSE UP"},
+  {"type": "icon", "at": 5.0, "dur": 1.0, "icon": "question", "x": 20, "y": 36},
+  {"type": "tag", "at": 5.0, "dur": 1.0, "text": "Gyroscope", "world": [0.9, 1.1, -0.9]}
+ ]
+}
