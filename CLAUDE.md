@@ -14,7 +14,7 @@ It holds the measured output spec (1080x1920 at 60 fps, text sizes, camera timin
 - **One persistent 3D world per video**, never slides. Real perspective camera (fov ~38) that flies between subjects with sine-eased moves of about 1.1 s and slowly pushes in while holding. Open with a high establishing shot that swoops down in the first second.
 - **Toon shading + Ink outlines**: 3-step `MeshToonMaterial` ramp (`kit.mat`), warm key light + hard cast shadows, built-in Depth+Normal ink outlines & subtle paper grain. NEVER use PBR materials (`MeshStandardMaterial`, `MeshPhysicalMaterial`).
 - **12-Video Texture Palette (`kit.tex`)**: `grass`, `planks`, `woodPlanks`, `bricks`, `tiles`, `tileFloor`, `stripes`, `paint`, `plaid`, `tiger*`, plus `wallpaper` (`diamond`, `stripes`, `leaves`, `dots`, `pegboard`), `asphalt`, `gingham`, `hatch` (mechanical cutaways), `copper`, `container`, `cardboard`, `sign`.
-- **Text**: 1–2 word white captions with ink stroke at 68.5 % height; big keyword titles whose letters pop one by one.
+- **Text**: 1–2 word white captions with ink stroke at 68.5 % height; sparse Poppins 900 keyword labels (mostly 60-145 px) anchored to the object they name; read **Labels** in `references/motion-effects.md` before adding one.
 - **Explain visually**: react with pose + face, and use `fx` (fire, burst, rain, arrows, blur discs...), actor `xray`, and overlays (`inset`, `tag`, `badge`, `bubble`) on the spoken word.
 - **Mood**: `night: [[t0, t1]]` shifts to cool blue night + vignette.
 

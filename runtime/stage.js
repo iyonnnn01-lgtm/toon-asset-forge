@@ -14,7 +14,7 @@ const normalMat=new THREE.MeshNormalMaterial();
 const makeRT=(w,h)=>{const rt=d=>{const t=new THREE.WebGLRenderTarget(w,h,{samples:4});if(d)t.depthTexture=new THREE.DepthTexture(w,h);return t};return{w,h,c:rt(),n:rt(true)}};
 
 window.__init=async video=>{
-  V=video;await Promise.all([600,800].map(w=>document.fonts.load(`${w} 40px Poppins`)));
+  V=video;await Promise.all([600,800,900].map(w=>document.fonts.load(`${w} 40px Poppins`)));
   R=new THREE.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});R.setSize(W,H);R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFShadowMap;document.body.prepend(R.domElement);
   scene=new THREE.Scene();scene.background=new THREE.Color(V.sky||'#93cbe8');
   cam=new THREE.PerspectiveCamera(38,W/H,.1,200);
@@ -138,22 +138,41 @@ function paint(x,xray,tint){ // x-ray see-through and colour flash use per-actor
 // ---------- 2D overlays ----------
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function el(css,html='',parent=ov){const d=document.createElement('div');d.style.cssText='position:absolute;'+css;d.innerHTML=html;parent.appendChild(d);return d}
-const COL={yellow:'#ffc738',cream:'#fff3d6',white:'#fff',orange:'#ff8a2a',red:'#e8392f',blue:'#5bc8f5',green:'#5fd04f'};
-// Keyword title: letters pop in one by one with overshoot, thick ink stroke plus hard drop shadow.
-function title(text,x,y,size,color,age,stroke=size*.16){
-  const chars=[...String(text)],step=Math.min(.03,.2/chars.length);
-  const row=(front)=>chars.map((ch,i)=>{const p=clamp((age-i*step)/.2),s=p<=0?0:back(p);return`<span style="display:inline-block;white-space:pre;transform:translateY(${(1-p)*size*.25}px) scale(${s.toFixed(3)});${front?'':`-webkit-text-stroke:${stroke}px #15110f`}">${esc(ch)}</span>`}).join('');
-  const box=el(`left:${x}%;top:${y}%;transform:translate(-50%,-50%);font-weight:800;font-size:${size}px;line-height:1.1;white-space:nowrap;filter:drop-shadow(0 ${size*.075}px 0 #15110f)`,
-    `<div style="color:#15110f">${row(false)}</div><div style="position:absolute;inset:0;color:${COL[color]||color}">${row(true)}</div>`);
-  const max=1000,w=box.offsetWidth;if(w>max)box.style.transform+=` scale(${max/w})`;return box;
+// Label colours and type measured from the references: Poppins Black 900, ink stroke .16 em, soft low shadow.
+const COL={yellow:'#ffc434',orange:'#ff8c24',red:'#ff542c',coral:'#ff945c',blue:'#55c4e4',sky:'#8cccfc',cream:'#fdf3da',white:'#fff',green:'#5fd04f'};
+const SIZE={s:55,m:100,l:140};
+// Keyword label: letters pop in one by one with overshoot. Never wider than the widest reference label (~860 px).
+function title(text,x,y,size,color,age,tilt=0){
+  const chars=[...String(text)],step=Math.min(.035,.25/chars.length),stroke=size*.16;
+  const row=(front)=>chars.map((ch,i)=>{const p=clamp((age-i*step)/.18),s=p<=0?0:back(p);return`<span style="display:inline-block;white-space:pre;transform:translateY(${(1-p)*size*.2}px) scale(${s.toFixed(3)});${front?'':`-webkit-text-stroke:${stroke}px #1b1515`}">${esc(ch)}</span>`}).join('');
+  const box=el(`left:${x}%;top:${y}%;font-weight:900;font-size:${size}px;line-height:1.1;white-space:nowrap;filter:drop-shadow(0 ${size*.065}px 0 rgba(27,21,21,.38))`,
+    `<div style="color:#1b1515">${row(false)}</div><div style="position:absolute;inset:0;color:${COL[color]||color}">${row(true)}</div>`);
+  const fit=Math.min(1,860/box.offsetWidth);
+  box.style.transform=`translate(-50%,-50%) rotate(${tilt}deg) scale(${fit.toFixed(3)})`;box.fit=fit;return box;
+}
+// `title` / `tag`: anchored to the world (on / world) it follows the object and grows with the camera like the
+// references; without an anchor it stays at x,y on screen. `sub` is the small cream conversion line under a value.
+function label(o,t){
+  const age=t-o.at,dur=o.dur||1.6,anchored=o.on||o.world;
+  let size=SIZE[o.size]||o.size||(o.type==='title'?SIZE.l:SIZE.m),x=o.x??50,y=o.y??(o.type==='title'?22:30);
+  if(anchored){const p=anchor(o,t),v=project(p);if(v.behind)return;x=v.x;y=v.y;
+    // `size` is the on-screen size half-way through the label's life; perspective scales it around that
+    const mid=camAt(o.at+dur/2),d0=Math.hypot(mid.pos[0]-p.x,mid.pos[1]-p.y,mid.pos[2]-p.z),zoom=Math.tan(mid.fov*Math.PI/360)/Math.tan(cam.fov*Math.PI/360);
+    size*=Math.max(.6,Math.min(1.5,d0/Math.max(.1,cam.position.distanceTo(p))*zoom))}
+  const tilt=o.tilt??(([...String(o.text)].reduce((n,c)=>n+c.charCodeAt(0),0)%2?1:-1)*3);
+  const fade=clamp((o.at+dur-t)/.15),subSize=size*.52,gap=(size*.5+subSize*.62)/H*100;
+  const main=title(o.text,x,y,size,o.color||'yellow',age,tilt),boxes=[main];
+  if(o.sub)boxes.push(title(o.sub,x,y+gap,subSize,'cream',age-.12,tilt));
+  for(const b of boxes){const half=b.offsetWidth*b.fit/2+30;b.style.left=Math.max(half,Math.min(W-half,x/100*W))+'px';
+    if(anchored){const dy=b===main?0:gap/100*H;b.style.top=(Math.max(170,Math.min(1130,y/100*H))+dy)+'px'} // stay in frame, above the captions
+    b.style.opacity=fade}
 }
 const card='background:#fdf3da;border:6px solid #1b1b1b;box-shadow:0 8px 0 rgba(27,27,27,.55);';
 function project(v){const p=v.clone().project(cam);return{x:(p.x*.5+.5)*100,y:(-p.y*.5+.5)*100,behind:p.z>1}}
 function where(o,t,dx=50,dy=20){if(o.on||o.world){const p=project(anchor(o,t));return[p.x,p.y,!p.behind]}return[o.x??dx,o.y??dy,true]}
 function overlay(o,t){
   const age=t-o.at,left=o.at+(o.dur||1.2)-t,pop=back(clamp(age/.22))*clamp(left/.1),at=(x,y,s=pop)=>`left:${x}%;top:${y}%;transform:translate(-50%,-50%) scale(${Math.max(0,s).toFixed(3)});white-space:nowrap;`;
-  if(o.type==='title'){const y=o.y??17,size=o.size||170;title(o.text,o.x??50,y,size,o.color||'yellow',age);if(o.sub)title(o.sub,o.x??50,y+size/H*100*.82,size*.42,'white',age-.12)}
-  else if(o.type==='tag'){const[x,y,on]=where(o,t);if(on)title(o.text,x,y,o.size||48,o.color||'yellow',age)}
+  if(o.type==='title'||o.type==='tag')label(o,t);
   else if(o.type==='ff')el(at(50,o.y??11,1)+`opacity:${.65+.35*Math.sin(t*9)};width:130px;height:70px`,`<svg viewBox="0 0 130 70" width="130" height="70" fill="#fdf3da" stroke="#1b1b1b" stroke-width="7" stroke-linejoin="round"><path d="M6 6L62 35 6 64zM66 6l56 29-56 29z"/></svg>`);
   else if(o.type==='pill')el(at(o.x??50,o.y??12)+card+'border-radius:30px;padding:6px 30px;font-weight:800;font-size:54px;color:#1b1b1b',esc(o.text));
   else if(o.type==='label')el(at(o.x??50,o.y??10,1)+`display:flex;align-items:center;gap:14px;font-weight:800;font-size:40px;letter-spacing:2px;color:#fdf3da;-webkit-text-stroke:7px #1b1b1b;paint-order:stroke fill;opacity:${.92*clamp(age/.15)*clamp(left/.15)}`,`<span style="width:44px;height:44px">${ICONS.clock}</span>${esc(o.text)}`);
@@ -190,7 +209,7 @@ function inset(o,t){ // rounded picture-in-picture card showing another viewpoin
   c.position.set(...pos);c.lookAt(...look);
   pass(c,rt,46,0,5,[Math.round(cx-w/2),Math.round(H-cy-h/2),w,h]);
   el(`left:${cx-w/2}px;top:${cy-h/2}px;width:${w}px;height:${h}px;box-sizing:border-box;border:9px solid #1b1b1b;border-radius:${46*s}px;box-shadow:0 10px 0 rgba(0,0,0,.35)`);
-  if(o.title)title(o.title,o.x??50,(cy+h/2)/H*100,46*s,'cream',age-.1);
+  if(o.title)title(o.title,o.x??50,(cy+h/2)/H*100,55*s,'cream',age-.1);
 }
 
 window.__seek=t=>{

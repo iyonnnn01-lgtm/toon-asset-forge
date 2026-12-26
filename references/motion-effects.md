@@ -8,7 +8,7 @@
 | Video | VP9 in WebM/MKV | H.264 MP4 (uploads everywhere) |
 | Audio | 48 kHz stereo, about -19 to -23 LUFS, narration + short SFX, no music bed | AAC 48 kHz stereo, -20 LUFS |
 | Caption | 1-2 words, centre y about 68.5 %, x-height about 46 px, pops from ~80 % in ~4 frames | 82 px Poppins 600 |
-| Keyword title | yellow/cream Poppins 800, ink stroke + hard drop shadow, letters pop one by one | 170 px at y 17 % |
+| Keyword label | Poppins **900**, mostly 60-145 px (small part tags 35-60), ink stroke, soft low shadow, anchored in the world | `tag` / `title`, sizes `s` 55, `m` 100, `l` 140 |
 
 ## Camera language (what makes it feel right)
 - One continuous world. Hard cuts are rare (0-3 per 45 s); move the camera instead.
@@ -65,7 +65,7 @@ real voiceovers never run at the estimated speed, so fixed seconds drift. This w
 
 ## 2D overlays: `overlays[]` = `{type, at, dur, ...}`
 Position with `x,y` (percent) or anchor to the world with `on:"actorId"` / `world:[x,y,z]` + `offset`.
-- `title {text, sub, color, size}` keyword callout; `tag {text, on}` label stuck to an object.
+- `title` / `tag` keyword labels: see **Labels** below.
 - `inset {pos, look, fov, w, h, y, title, on}` rounded picture-in-picture close-up of the same world.
 - `badge {icon, crossed}`, `icon {icon, size}`, `bubble {icon|text}` thought bubble. Icons:
   `question exclaim heart check cross no star clock sun moon cloud drop bolt house phone food money zzz`.
@@ -76,6 +76,22 @@ Position with `x,y` (percent) or anchor to the world with `on:"actorId"` / `worl
 Empty walls read as unfinished: give every set clutter at several heights. `set:"room"` takes
 `setOptions:{"window":false}` when you dress the back wall yourself; `prop-kitchen-wall-v1` (tiles, shelf, clock,
 utensils, picture) goes at `z=-3.29`.
+
+## Labels (measured from about 40 labels in the reference videos)
+```json
+{"type":"tag","at":"burrow","dur":1.6,"text":"Burrow","color":"yellow","size":"m","on":"mound","offset":[0,0.8,0]}
+```
+- **Name the thing being spoken about**: a part, place, device or number. Not slogans or exclamations.
+- **Anchor it** to the object (`on` + `offset`, or `world`). It then follows the object and grows as the camera
+  approaches. Use unanchored `x,y` only when there is no object to point at. Never centre a big banner by habit.
+- **Sparse**: about one label every 6-15 s, on screen 1-2 s, never two at once.
+- Size: `s` (55) small part names, `m` (100) normal, `l` (140) the hook or the key term. Width is capped at 860 px.
+- Case follows meaning: `UPPERCASE` key terms (`ID TAG`), `lowercase` places and things (`bedroom`, `treadmill`),
+  `Title case` proper devices (`Chiller`).
+- Colour follows meaning: `yellow` terms, `blue`/`sky` places and devices, `orange`/`red`/`coral` danger, heat or
+  process, `cream` neutral.
+- Numbers get a conversion line: `{"text":"3+ ft","sub":"1 m"}`.
+- Tilt is applied automatically (about 3 degrees); override with `tilt`.
 
 ## Sound
 SFX are added automatically for camera moves, overlays, effects and jumps. Override per item with `"sfx": "name"`
