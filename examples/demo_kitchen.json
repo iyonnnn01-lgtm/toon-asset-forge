@@ -3,10 +3,19 @@
  "script": "Minyak di wajanmu terbakar? Jangan pernah siram pakai air. Air langsung tenggelam ke bawah minyak, mendidih, lalu meledakkan apinya ke seluruh dapur. Yang benar, matikan kompor, lalu tutup wajan dengan tutup logam. Tanpa udara, apinya mati.",
  "assets": [
   "prop-stove-pan-v1.js",
-  "prop-pan-lid-v1.js"
+  "prop-pan-lid-v1.js",
+  "prop-kitchen-wall-v1.js"
  ],
  "set": "room",
  "actors": [
+  {
+   "type": "prop-kitchen-wall-v1",
+   "pos": [
+    -0.1,
+    0,
+    -3.29
+   ]
+  },
   {
    "id": "stove",
    "type": "prop-stove-pan-v1",
@@ -42,7 +51,7 @@
      "hold": "budi"
     },
     {
-     "at": "tutup wajan+0.3",
+     "at": "lalu#2+1.15",
      "place": [
       0.25,
       1.05,
@@ -237,7 +246,7 @@
    "move": 0.9
   },
   {
-   "at": "tutup wajan+0.15",
+   "at": "lalu#2+0.7",
    "pos": [
     0.9,
     2.4,
@@ -268,7 +277,7 @@
   {
    "type": "fire",
    "at": 0,
-   "until": "tutup wajan+0.85",
+   "until": "lalu#2+1.7",
    "on": "stove",
    "offset": [
     0,
@@ -280,7 +289,7 @@
   {
    "type": "smoke",
    "at": 0,
-   "until": "tutup wajan+0.85",
+   "until": "lalu#2+1.7",
    "on": "stove",
    "offset": [
     0,
@@ -410,5 +419,8 @@
    ],
    "size": 190
   }
- ]
+ ],
+ "setOptions": {
+  "window": false
+ }
 }

@@ -194,11 +194,22 @@ export const props={
     for(const x of[-.036,.036]){const e=new THREE.Mesh(sph(1),ink);e.scale.set(.0085,.012,.004);e.position.set(x,.018,onF(x,.018)+.001);head.add(e);eyes.push(e);
       const br=new THREE.Mesh(box(.03,.006,.004),new THREE.MeshBasicMaterial({color:o.hair?'#2a1a14':'#4a2c1a'}));br.position.set(x,.052,onF(x,.052)+.001);br.rotation.z=x>0?-.12:.12;head.add(br);brows.push(br)}
     const nose=add(head,sph(1),mat(o.skin||'#e9a47c'),0,-.012,onF(0,-.012)+.006);nose.scale.set(.014,.024,.02);nose.userData.noInk=true;
-    const mouth=new THREE.Mesh(box(.034,.004,.004),ink);mouth.position.set(0,-.062,onF(0,-.062)+.001);head.add(mouth);
+    // mouth: a curved line (smile / frown) plus an oval that opens for surprise
+    const lip=new THREE.MeshBasicMaterial({color:'#5a2a22',side:THREE.DoubleSide});
+    const mouth=G();mouth.position.set(0,-.062,onF(0,-.062)+.003);head.add(mouth);
+    const smile=new THREE.Mesh(new THREE.TorusGeometry(.028,.0033,6,18,2.0),lip);smile.rotation.z=-Math.PI/2-1.0;smile.position.y=.028;mouth.add(smile);
+    const gape=new THREE.Mesh(sph(1),lip);gape.scale.set(.014,.019,.004);gape.visible=false;mouth.add(gape);
     for(const x of[-1,1])add(head,sph(1),skin,x*A*1.0,-.008,-.004).scale.set(.012,.026,.018);
-    const hair=add(head,new THREE.SphereGeometry(1,26,16,0,Math.PI*2,0,1.28),hairM,0,.03,-.022,-.62);hair.scale.set(A*1.08,B*1.07,C*1.1);
-    add(head,sph(1),hairM,-.062,.07,.02).scale.set(.034,.07,.07);add(head,sph(1),hairM,.062,.07,.02).scale.set(.034,.07,.07);add(head,sph(1),hairM,0,.02,-.085).scale.set(.085,.1,.05);
-    const fr=add(head,sph(1),hairM,.03,.108,.07,-.35,0,-.35);fr.scale.set(.07,.016,.04);
+    // hair: one shell with a shaped hairline (high at the forehead, low at the nape), so it has a single clean outline
+    const hg=new THREE.SphereGeometry(1,64,40),hp=hg.attributes.position;
+    const line=[[0,.6],[.7,.5],[1.15,.3],[1.6,.12],[2.2,-.3],[3.1416,-.45]];
+    for(let i=0;i<hp.count;i++){let x=hp.getX(i),y=hp.getY(i),z=hp.getZ(i);const az=Math.abs(Math.atan2(x,z));
+      let j=1;while(j<line.length-1&&az>line[j][0])j++;const[a0,y0]=line[j-1],[a1,y1]=line[j];
+      const edge=y0+(y1-y0)*Math.min(1,(az-a0)/(a1-a0))+(z>0?x*.14:0); // swept fringe
+      let k=1+.07*Math.max(0,y)*Math.max(0,z+.3);
+      if(y<edge){const r=Math.hypot(x,z)||1e-6,q=Math.sqrt(Math.max(0,1-edge*edge))/r;x*=q;z*=q;y=edge;k=.93}
+      hp.setXYZ(i,x*k,y*k,z*k)}
+    hg.computeVertexNormals();add(head,hg,hairM,0,.006,-.004).scale.set(A*1.1,B*1.1,C*1.13);
     if(o.cap){add(head,new THREE.SphereGeometry(1,22,12,0,Math.PI*2,0,1.45),mat(o.cap),0,.03,0).scale.set(A*1.12,B*1.0,C*1.12);add(head,cyl(.1,.1,.012,20),mat(o.cap),0,.056,.09).scale.z=1.35}
     if(o.helmet){add(head,new THREE.SphereGeometry(1,22,12,0,Math.PI*2,0,1.5),mat(o.helmet),0,.025,0).scale.set(A*1.14,B*1.08,C*1.14);add(head,cyl(.115,.115,.012,24),mat(o.helmet),0,.046,.02).scale.z=1.2}
     const mkArm=side=>{const sh=G();sh.position.set(side*.215,.56,0);torso.add(sh);
@@ -239,15 +250,16 @@ export const props={
     };
     g.userData.pose=(anim,t,ph=0,sp=0,face='neutral')=>{
       if((anim==='walk'||anim==='run')&&sp<.06)anim='idle';
-      const F={neutral:[.12,.052,1,.004,1],happy:[.02,.058,1.5,.008,1],sad:[-.3,.05,.7,.004,1],angry:[.45,.045,.9,.005,.9],shocked:[.05,.07,.6,.026,1.35],sleep:[.05,.05,.8,.004,.08]}[face]||[.12,.052,1,.004,1];
-      brows.forEach((br,i)=>{br.rotation.z=(i?-1:1)*F[0];br.position.y=F[1]});mouth.scale.set(F[2],F[3]/.004,1);
+      // [brow tilt, brow height, smile curve (negative = frown), open mouth, eye height]
+      const F={neutral:[.12,.052,.45,0,1],happy:[.02,.058,1.15,0,1],sad:[-.3,.05,-.8,0,1],angry:[.45,.045,-.55,0,.9],shocked:[.05,.07,0,1,1.35],sleep:[.05,.05,.2,0,.08]}[face]||[.12,.052,.45,0,1];
+      brows.forEach((br,i)=>{br.rotation.z=(i?-1:1)*F[0];br.position.y=F[1]});smile.visible=!F[3];gape.visible=!!F[3];smile.scale.y=F[2]||.01;
       const sw=Math.sin(t*7.5),b=Math.sin(t*2.2),bt=(t+.7)%3.4,bl=bt<.12?Math.sin(bt/.12*Math.PI):0;
       eyes.forEach(e=>e.scale.y=.012*F[4]*(1-.93*bl));
       for(const a of arms){a.sh.rotation.set(0,0,0);a.el.rotation.set(0,0,0);a.wr.rotation.set(-.12,0,0)}
       for(const l of legs){l.hp.rotation.set(0,0,0);l.kn.rotation.set(0,0,0);l.an.rotation.set(0,0,0)}
       root.position.set(0,0,0);root.rotation.set(0,0,0);torso.rotation.set(0,0,0);torso.scale.set(1,1+b*.008,1);head.rotation.set(0,0,0);
       arms[0].sh.rotation.z=-.07;arms[1].sh.rotation.z=.07;arms[0].el.rotation.x=arms[1].el.rotation.x=-.12;
-      if(anim==='walk'||anim==='run'){const k=anim==='run'?1.45:1,q=Math.sin(ph),c=Math.cos(ph);
+      if(anim==='walk'||anim==='run'){const k=(anim==='run'?1.45:1)*Math.min(1,sp/.8),q=Math.sin(ph),c=Math.cos(ph);
         legs.forEach((l,i)=>{const d=i?1:-1;l.hp.rotation.x=-q*d*.4*k;l.kn.rotation.x=(Math.max(0,c*d)*1.0+.05)*k;l.an.rotation.x=-(l.hp.rotation.x+l.kn.rotation.x)*.55});
         arms.forEach((a,i)=>{const s=i?1:-1;a.sh.rotation.x=q*s*.38*k;a.el.rotation.x=-.25-Math.max(0,-q*s)*.55*k});
         root.position.y=(1-Math.abs(q))*.032*k-.008;root.position.x=q*.012;root.rotation.y=-q*.09*k;torso.rotation.y=q*.13*k;torso.rotation.x=anim==='run'?.2:.04;head.rotation.y=-q*.05;head.rotation.x=-torso.rotation.x*.6}
@@ -349,8 +361,8 @@ export const sets={
     for(let i=0;i<9;i++)put(s,'bush',{color:['#3b8f6b','#c4523a','#d9813a','#2f7a62'][i%4],r:1.2},-11+i*2.8,0,-8);[[-4,-6],[5,-7],[-8,-4]].forEach(([x,z],i)=>put(s,'tree',{color:['#d9702f','#e9a83a','#c4523a'][i],seed:i+4,branches:true,height:3.6},x,0,z));put(s,'lamp',{},3,0,-4);
     const path=add(s,new THREE.PlaneGeometry(40,2.4),mat('#dcc59d',tex.tiles(20,1.4)),0,.012,-4.6,-Math.PI/2);path.castShadow=false},
   compound(s){ground(s,'#97d466',tex.grass());skyline(s);put(s,'building',{sign:'',w:16},0,0,-10);put(s,'fence',{len:26,h:1.1,color:'#9aa1ad'},0,0,-7);[[-9,-6],[9,-6]].forEach(([x,z],i)=>put(s,'tree',{seed:i+8},x,0,z))},
-  room(s){ground(s,'#b97747',tex.planks(30,30));const wall=mat('#8fc0d8',tex.stripes(20));add(s,box(14,6,.2),wall,0,3,-3.4);add(s,box(.2,6,10),wall,-4.4,3,1);add(s,box(14,.16,.24),mat('#f0e3c4'),0,.08,-3.3);
-    add(s,box(1.6,1.7,.08),mat('#f4ead2'),1.6,2.5,-3.28);add(s,box(1.36,1.46,.1),mat('#a9d6ee'),1.6,2.5,-3.27);add(s,box(.07,1.5,.13),mat('#f4ead2'),1.6,2.5,-3.26);for(const x of[.55,2.65])add(s,box(.36,2,.14),mat('#e2a83c',tex.stripes(3)),x,2.4,-3.2);
+  room(s,o={}){ground(s,'#b97747',tex.planks(30,30));const wall=mat('#8fc0d8',tex.stripes(20));add(s,box(14,6,.2),wall,0,3,-3.4);add(s,box(.2,6,10),wall,-4.4,3,1);add(s,box(14,.16,.24),mat('#f0e3c4'),0,.08,-3.3);
+    if(o.window!==false){add(s,box(1.6,1.7,.08),mat('#f4ead2'),1.6,2.5,-3.28);add(s,box(1.36,1.46,.1),mat('#a9d6ee'),1.6,2.5,-3.27);add(s,box(.07,1.5,.13),mat('#f4ead2'),1.6,2.5,-3.26);for(const x of[.55,2.65])add(s,box(.36,2,.14),mat('#e2a83c',tex.stripes(3)),x,2.4,-3.2);}
     add(s,box(4.4,.03,3),mat('#e9c04c'),0,.015,0);add(s,box(4,.04,2.6),mat('#2f5aa8',tex.paint()),0,.02,0)},
   studio(s){ground(s,'#e7d3ad',tex.tiles(30,30));skyline(s)},
 };

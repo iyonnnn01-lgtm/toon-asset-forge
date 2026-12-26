@@ -72,6 +72,11 @@ Position with `x,y` (percent) or anchor to the world with `on:"actorId"` / `worl
 - `counter {value}` age/day cake, `pill`, `label` (e.g. SLOW MOTION), `ff`, `rec` (viewfinder), `flash`.
 - Mood: `night: [[t0, t1]]`.
 
+## Dressing the world
+Empty walls read as unfinished: give every set clutter at several heights. `set:"room"` takes
+`setOptions:{"window":false}` when you dress the back wall yourself; `prop-kitchen-wall-v1` (tiles, shelf, clock,
+utensils, picture) goes at `z=-3.29`.
+
 ## Sound
 SFX are added automatically for camera moves, overlays, effects and jumps. Override per item with `"sfx": "name"`
 or `"sfx": "none"`, or add `"sfx": [{"at": 2.1, "name": "ding", "gain": 0.8}]`.
