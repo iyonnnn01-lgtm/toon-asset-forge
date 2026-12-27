@@ -18,6 +18,14 @@ def stats(img):
     band=img[612:690];white=((band>235).all(2)).mean();ys=img[:290];yellow=(((ys[...,2]>220)&(ys[...,1]>170)&(ys[...,0]<110))).mean()
     return dict(dark_frac=dark[m].mean(),edge_density=edges[m].mean(),mean_sat=hsv[...,1].mean()/255,mean_luma=g.mean()/255,luma_std=g[m].std()/255,caption_white=white,title_yellow=yellow)
 
+def dead_time(board,limit=3.0):
+    """Stretches longer than `limit` s where nothing new starts (no camera key, actor key, overlay or effect)."""
+    sb=json.loads(Path(board).read_text());words=get_words(sb,None);end=words[-1]['e']+.6
+    b=resolve({k:v for k,v in sb.items() if k not in('words','script')},words)
+    ev=[c['at'] for c in b.get('camera',[])]+[o['at'] for o in b.get('overlays',[])]+[f['at'] for f in b.get('fx',[])]+[k['at'] for a in b.get('actors',[]) for k in a.get('keys',[])]
+    ts=sorted({0.0,end,*[t for t in ev if isinstance(t,(int,float)) and 0<=t<=end]})
+    return [f'dead time: nothing new for {y-x:.1f}s ({x:.1f}-{y:.1f}s)' for x,y in zip(ts,ts[1:]) if y-x>limit]
+
 def pick_times(board):
     sb=json.loads(Path(board).read_text());words=get_words(sb,None);dur=words[-1]['e']+.6
     b=resolve({k:v for k,v in sb.items() if k not in('words','script')},words);ts=[.4]
@@ -58,8 +66,10 @@ def main():
             c=cv2.VideoCapture(str(v));n=int(c.get(7));c.set(1,int(n*.37));ok,im=c.read()
             if ok:fr.append(cv2.resize(im,(270,480)))
         if fr:cv2.imwrite(str(out/'refs_sheet.jpg'),np.hstack(fr[:8]))
+    issues+=dead_time(board)
     (out/'qa_report.json').write_text(json.dumps({'frames':rows,'issues':issues,'hard_fail':hard},indent=1))
     print(json.dumps({'sheet':str(out/'sheet.jpg'),'refs_sheet':str(out/'refs_sheet.jpg') if x.refs else None,'issues':issues,'hard_fail':hard},indent=1))
     print('\nNEXT: hand sheet.jpg (+ refs_sheet.jpg) to the reviewer agent: agents/qa-reviewer.md')
     sys.exit(1 if hard else 0)
-main()
+if __name__=='__main__':
+    main()

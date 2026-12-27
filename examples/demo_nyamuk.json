@@ -38,7 +38,7 @@
       0.14,
       -1.4
      ],
-     "jump": 0.35,
+     "jump": 0.22,
      "dur": 0.45,
      "anim": "slap",
      "face": "angry"
@@ -92,16 +92,48 @@
      "face": "shocked"
     },
     {
-     "at": "Ternyata",
+     "at": "Ternyata+0.75",
      "to": [
-      5.75,
+      6.9,
       0,
-      -0.7
+      0.1
      ],
      "dur": 0.05,
-     "anim": "think",
+     "anim": "idle",
      "face": "neutral",
-     "rot": -0.6
+     "rot": -2.25
+    },
+    {
+     "at": "ada di",
+     "anim": "walk",
+     "to": [
+      5.88,
+      0,
+      -0.78
+     ],
+     "rot": -2.22,
+     "dur": 1.7
+    },
+    {
+     "at": "Satu ember+0.6",
+     "anim": "idle",
+     "dur": 0.3
+    },
+    {
+     "at": "bisa jadi",
+     "anim": "crouch",
+     "face": "neutral"
+    },
+    {
+     "at": "ratusan",
+     "face": "shocked"
+    },
+    {
+     "at": "Dalam",
+     "anim": "think",
+     "face": "sad",
+     "rot": -0.6,
+     "dur": 0.5
     },
     {
      "at": "seminggu",
@@ -187,7 +219,7 @@
      "ease": "bounce"
     },
     {
-     "at": "Ternyata",
+     "at": "Ternyata+0.75",
      "show": false
     }
    ]
@@ -244,7 +276,7 @@
      "dur": 0.8
     },
     {
-     "at": "Ternyata",
+     "at": "Ternyata+0.75",
      "show": false
     }
    ]
@@ -296,7 +328,7 @@
      "dur": 0.8
     },
     {
-     "at": "Ternyata",
+     "at": "Ternyata+0.75",
      "show": false
     }
    ],
@@ -349,7 +381,7 @@
      "dur": 0.8
     },
     {
-     "at": "Ternyata",
+     "at": "Ternyata+0.75",
      "show": false
     }
    ],
@@ -402,7 +434,7 @@
      "dur": 0.8
     },
     {
-     "at": "Ternyata",
+     "at": "Ternyata+0.75",
      "show": false
     }
    ],
@@ -600,18 +632,18 @@
    "move": 1.2
   },
   {
-   "at": "Kamu tepuk",
+   "at": "Kamu tepuk-0.35",
    "pos": [
-    1.0,
-    2.1,
-    3.4
+    1.3,
+    2.4,
+    4.6
    ],
    "look": [
-    0.0,
-    1.2,
-    -1.5
+    -0.15,
+    1.35,
+    -1.6
    ],
-   "move": 0.8
+   "move": 0.55
   },
   {
    "at": "datang tiga",
@@ -653,6 +685,20 @@
    ]
   },
   {
+   "at": "susah",
+   "pos": [
+    1.0,
+    2.55,
+    4.2
+   ],
+   "look": [
+    0.2,
+    1.5,
+    -2.0
+   ],
+   "orbit": 5
+  },
+  {
    "at": "kipas mati",
    "pos": [
     1.3,
@@ -677,6 +723,20 @@
     0.95,
     -1.9
    ]
+  },
+  {
+   "at": "Aman",
+   "pos": [
+    1.0,
+    2.4,
+    2.0
+   ],
+   "look": [
+    -0.85,
+    0.95,
+    -2.2
+   ],
+   "orbit": -5
   },
   {
    "at": "sampai",
@@ -714,6 +774,19 @@
    ],
    "look": [
     5.3,
+    0.6,
+    -1.3
+   ]
+  },
+  {
+   "at": "bisa jadi",
+   "pos": [
+    5.9,
+    1.7,
+    1.0
+   ],
+   "look": [
+    5.35,
     0.6,
     -1.3
    ]
@@ -847,7 +920,8 @@
     0
    ],
    "color": "#9fd8ee",
-   "size": 0.12
+   "size": 0.055,
+   "n": 8
   },
   {
    "type": "sparkle",

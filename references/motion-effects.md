@@ -100,6 +100,13 @@ utensils, picture) goes at `z=-3.29`.
 - Retention shape seen in the references: problem, fix, the fix causes a new problem, repeat, then the real cause.
   Change something every 1-3 s and move the camera to a second area at least once.
 
+## Check before the final render
+- Time against the real voice, not the estimate: `python3 scripts/tts_words.py board.json -o vo.wav` (on a copy)
+  writes word timings into the board, then run `qa.py` on it.
+- `qa.py` lists `dead time` (more than 3 s with nothing new). It only counts authored events, so also look for a
+  character who just stands there.
+- Move the camera **before** a jump or a fast walk, and remove objects only after the camera has left them.
+
 ## Sound
 SFX are added automatically for camera moves, overlays, effects and jumps. Override per item with `"sfx": "name"`
 or `"sfx": "none"`, or add `"sfx": [{"at": 2.1, "name": "ding", "gain": 0.8}]`.
