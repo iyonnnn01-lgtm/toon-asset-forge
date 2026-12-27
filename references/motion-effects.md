@@ -24,7 +24,7 @@
 `at, dur=0.6, ease (sine|cubic|linear|out|in|back|bounce), to, rot, scale, anim, face, show`,
 `jump` (arc height in metres, with automatic stretch and landing squash), `spin` (full turns),
 `xray` (0..1 opacity: see inside things), `tint` (colour flash for `dur`).
-- Person anims: `idle walk run talk point think panic cheer crossArms handsHead lookUp lie crouch reach phone work shiver`.
+- Person anims: `idle walk run talk point think panic cheer crossArms handsHead lookUp lie crouch reach phone work shiver slap scratch scrub`.
   Pose changes cross-fade over 0.25 s.
 - Faces: `neutral happy sad angry shocked sleep`.
 - Give every beat a reaction: pose + face + a small move or jump. A character standing still for more than 3 s looks broken.
@@ -92,6 +92,13 @@ utensils, picture) goes at `z=-3.29`.
   process, `cream` neutral.
 - Numbers get a conversion line: `{"text":"3+ ft","sub":"1 m"}`.
 - Tilt is applied automatically (about 3 degrees); override with `tilt`.
+
+## Flying things, night, story shape
+- `"buzz": {"r":0.16,"speed":1.3,"seed":2}` on an actor gives erratic insect flight around its position; keys still move it.
+- `night: [[0, "outside", 0.45]]`: start, end (seconds or phrase), strength.
+- Worked 35 s example with two areas, a problem-fix-new problem chain and carried objects: `examples/demo_nyamuk.json`.
+- Retention shape seen in the references: problem, fix, the fix causes a new problem, repeat, then the real cause.
+  Change something every 1-3 s and move the camera to a second area at least once.
 
 ## Sound
 SFX are added automatically for camera moves, overlays, effects and jumps. Override per item with `"sfx": "name"`

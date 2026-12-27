@@ -1,0 +1,1003 @@
+{
+ "voice": "id",
+ "script": "Nyamuk ganggu tidurmu? Kamu tepuk satu, datang tiga lagi. Jadi kamu nyalakan kipas. Anginnya bikin nyamuk susah terbang. Tapi begitu kipas mati, mereka balik lagi. Lalu kamu pasang kelambu. Aman, sampai kamu sadar satu nyamuk ikut masuk. Ternyata masalahnya ada di luar. Satu ember berisi air bisa jadi rumah ratusan jentik. Dalam sekitar seminggu, mereka sudah jadi nyamuk baru. Kuras embernya, sikat dindingnya, lalu tutup rapat. Tanpa air, tidak ada jentik.",
+ "assets": [
+  "prop-bedroom-v1.js",
+  "prop-mosquito-v1.js",
+  "prop-fan-v1.js",
+  "prop-bednet-v1.js",
+  "prop-bucket-larva-v1.js",
+  "prop-pan-lid-v1.js"
+ ],
+ "set": "yard",
+ "actors": [
+  {
+   "type": "prop-bedroom-v1",
+   "pos": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "budi",
+   "type": "person",
+   "pos": [
+    -1.05,
+    0.52,
+    -1.9
+   ],
+   "anim": "lie",
+   "face": "sad",
+   "shirt": "#e8a13a",
+   "keys": [
+    {
+     "at": "Kamu tepuk",
+     "to": [
+      0.05,
+      0.14,
+      -1.4
+     ],
+     "jump": 0.35,
+     "dur": 0.45,
+     "anim": "slap",
+     "face": "angry"
+    },
+    {
+     "at": "datang tiga",
+     "anim": "handsHead",
+     "face": "shocked"
+    },
+    {
+     "at": "Jadi kamu",
+     "anim": "walk",
+     "to": [
+      0.85,
+      0.14,
+      -2.15
+     ],
+     "rot": 1.5708,
+     "dur": 0.9
+    },
+    {
+     "at": "nyalakan",
+     "anim": "point",
+     "face": "happy"
+    },
+    {
+     "at": "Anginnya",
+     "anim": "crossArms",
+     "rot": 0.25
+    },
+    {
+     "at": "Tapi",
+     "anim": "scratch",
+     "face": "sad"
+    },
+    {
+     "at": "Lalu kamu",
+     "anim": "lie",
+     "to": [
+      -1.05,
+      0.52,
+      -1.9
+     ],
+     "rot": 0,
+     "jump": 0.45,
+     "dur": 0.7,
+     "face": "happy"
+    },
+    {
+     "at": "sampai",
+     "face": "shocked"
+    },
+    {
+     "at": "Ternyata",
+     "to": [
+      5.75,
+      0,
+      -0.7
+     ],
+     "dur": 0.05,
+     "anim": "think",
+     "face": "neutral",
+     "rot": -0.6
+    },
+    {
+     "at": "seminggu",
+     "anim": "handsHead",
+     "face": "shocked"
+    },
+    {
+     "at": "Kuras-0.55",
+     "anim": "walk",
+     "to": [
+      5.72,
+      0,
+      -1.3
+     ],
+     "rot": -1.5708,
+     "dur": 0.5
+    },
+    {
+     "at": "Kuras",
+     "anim": "scrub",
+     "face": "neutral"
+    },
+    {
+     "at": "lalu tutup-0.15",
+     "anim": "idle",
+     "rot": 1.5708,
+     "dur": 0.35
+    },
+    {
+     "at": "lalu tutup+0.7",
+     "rot": -1.5708,
+     "dur": 0.45
+    },
+    {
+     "at": "Tanpa+0.3",
+     "anim": "crossArms",
+     "face": "happy",
+     "rot": -0.35,
+     "dur": 0.5
+    }
+   ]
+  },
+  {
+   "id": "kipas",
+   "type": "prop-fan-v1",
+   "pos": [
+    1.45,
+    0.14,
+    -2.45
+   ],
+   "rot": -1.2,
+   "anim": "off",
+   "keys": [
+    {
+     "at": "nyalakan+0.35",
+     "anim": "on"
+    },
+    {
+     "at": "kipas mati",
+     "anim": "off"
+    }
+   ]
+  },
+  {
+   "id": "net",
+   "type": "prop-bednet-v1",
+   "pos": [
+    -1.05,
+    3.4,
+    -1.95
+   ],
+   "hidden": true,
+   "keys": [
+    {
+     "at": "pasang",
+     "show": true,
+     "to": [
+      -1.05,
+      0.14,
+      -1.95
+     ],
+     "dur": 0.8,
+     "ease": "bounce"
+    },
+    {
+     "at": "Ternyata",
+     "show": false
+    }
+   ]
+  },
+  {
+   "id": "m1",
+   "type": "prop-mosquito-v1",
+   "pos": [
+    -0.75,
+    1.35,
+    -2.45
+   ],
+   "scale": 1.5,
+   "buzz": {
+    "r": 0.16,
+    "speed": 1.3,
+    "seed": 1
+   },
+   "keys": [
+    {
+     "at": "Anginnya",
+     "to": [
+      -1.5,
+      2.2,
+      -1.2
+     ],
+     "dur": 0.9
+    },
+    {
+     "at": "kipas mati",
+     "to": [
+      -0.1,
+      1.75,
+      -1.9
+     ],
+     "dur": 1.0
+    },
+    {
+     "at": "Lalu kamu",
+     "to": [
+      -1.5,
+      2.2,
+      -1.2
+     ],
+     "dur": 0.8
+    },
+    {
+     "at": "satu nyamuk",
+     "to": [
+      -0.9,
+      1.15,
+      -2.5
+     ],
+     "dur": 0.8
+    },
+    {
+     "at": "Ternyata",
+     "show": false
+    }
+   ]
+  },
+  {
+   "id": "m2",
+   "type": "prop-mosquito-v1",
+   "pos": [
+    -0.2,
+    1.8,
+    -1.9
+   ],
+   "scale": 1.5,
+   "buzz": {
+    "r": 0.16,
+    "speed": 1.3,
+    "seed": 2
+   },
+   "keys": [
+    {
+     "at": "datang tiga",
+     "show": true
+    },
+    {
+     "at": "Anginnya",
+     "to": [
+      -1.7,
+      1.6,
+      -2.3
+     ],
+     "dur": 0.9
+    },
+    {
+     "at": "kipas mati",
+     "to": [
+      0.7,
+      1.6,
+      -1.7
+     ],
+     "dur": 1.0
+    },
+    {
+     "at": "Lalu kamu",
+     "to": [
+      -1.7,
+      1.6,
+      -2.3
+     ],
+     "dur": 0.8
+    },
+    {
+     "at": "Ternyata",
+     "show": false
+    }
+   ],
+   "hidden": true
+  },
+  {
+   "id": "m3",
+   "type": "prop-mosquito-v1",
+   "pos": [
+    0.6,
+    1.9,
+    -1.6
+   ],
+   "scale": 1.5,
+   "buzz": {
+    "r": 0.16,
+    "speed": 1.3,
+    "seed": 3
+   },
+   "keys": [
+    {
+     "at": "datang tiga",
+     "show": true
+    },
+    {
+     "at": "Anginnya",
+     "to": [
+      -0.9,
+      2.4,
+      -2.8
+     ],
+     "dur": 0.9
+    },
+    {
+     "at": "kipas mati",
+     "to": [
+      0.35,
+      2.05,
+      -2.3
+     ],
+     "dur": 1.0
+    },
+    {
+     "at": "Lalu kamu",
+     "to": [
+      -0.9,
+      2.4,
+      -2.8
+     ],
+     "dur": 0.8
+    },
+    {
+     "at": "Ternyata",
+     "show": false
+    }
+   ],
+   "hidden": true
+  },
+  {
+   "id": "m4",
+   "type": "prop-mosquito-v1",
+   "pos": [
+    -1.2,
+    1.9,
+    -1.4
+   ],
+   "scale": 1.5,
+   "buzz": {
+    "r": 0.16,
+    "speed": 1.3,
+    "seed": 4
+   },
+   "keys": [
+    {
+     "at": "datang tiga",
+     "show": true
+    },
+    {
+     "at": "Anginnya",
+     "to": [
+      -1.6,
+      2.0,
+      -0.7
+     ],
+     "dur": 0.9
+    },
+    {
+     "at": "kipas mati",
+     "to": [
+      1.0,
+      1.95,
+      -2.0
+     ],
+     "dur": 1.0
+    },
+    {
+     "at": "Lalu kamu",
+     "to": [
+      -1.6,
+      2.0,
+      -0.7
+     ],
+     "dur": 0.8
+    },
+    {
+     "at": "Ternyata",
+     "show": false
+    }
+   ],
+   "hidden": true
+  },
+  {
+   "id": "bucket",
+   "type": "prop-bucket-larva-v1",
+   "pos": [
+    5.2,
+    0,
+    -1.3
+   ],
+   "keys": [
+    {
+     "at": "Kuras+0.5",
+     "anim": "empty"
+    }
+   ]
+  },
+  {
+   "id": "stool",
+   "type": "crate",
+   "w": 0.4,
+   "h": 0.55,
+   "d": 0.4,
+   "pos": [
+    6.22,
+    0,
+    -1.3
+   ]
+  },
+  {
+   "id": "lid",
+   "type": "prop-pan-lid-v1",
+   "pos": [
+    6.22,
+    0.56,
+    -1.3
+   ],
+   "keys": [
+    {
+     "at": "lalu tutup",
+     "hold": "budi"
+    },
+    {
+     "at": "rapat+0.1",
+     "place": [
+      5.2,
+      0.55,
+      -1.3
+     ],
+     "dur": 0.55,
+     "arc": 0.22
+    }
+   ]
+  },
+  {
+   "id": "m5",
+   "type": "prop-mosquito-v1",
+   "pos": [
+    5.2,
+    0.6,
+    -1.3
+   ],
+   "scale": 1.5,
+   "buzz": {
+    "r": 0.12,
+    "speed": 1.3,
+    "seed": 5
+   },
+   "keys": [
+    {
+     "at": "seminggu",
+     "show": true,
+     "to": [
+      4.85,
+      1.55,
+      -1.2
+     ],
+     "dur": 1.2
+    },
+    {
+     "at": "Kuras",
+     "to": [
+      3.2,
+      3.2,
+      -2.5
+     ],
+     "dur": 1.2
+    }
+   ],
+   "hidden": true
+  },
+  {
+   "id": "m6",
+   "type": "prop-mosquito-v1",
+   "pos": [
+    5.2,
+    0.6,
+    -1.3
+   ],
+   "scale": 1.5,
+   "buzz": {
+    "r": 0.12,
+    "speed": 1.3,
+    "seed": 6
+   },
+   "keys": [
+    {
+     "at": "seminggu+0.35",
+     "show": true,
+     "to": [
+      5.55,
+      1.85,
+      -1.4
+     ],
+     "dur": 1.2
+    },
+    {
+     "at": "Kuras",
+     "to": [
+      8.0,
+      3.4,
+      -2.5
+     ],
+     "dur": 1.2
+    }
+   ],
+   "hidden": true
+  },
+  {
+   "type": "tree",
+   "pos": [
+    3.3,
+    0,
+    -4.2
+   ],
+   "seed": 5
+  },
+  {
+   "type": "bush",
+   "pos": [
+    4.0,
+    0,
+    -2.6
+   ],
+   "r": 0.45
+  },
+  {
+   "type": "bush",
+   "pos": [
+    6.9,
+    0,
+    -2.4
+   ],
+   "r": 0.6
+  },
+  {
+   "type": "tree",
+   "pos": [
+    8.0,
+    0,
+    -4.0
+   ],
+   "seed": 2
+  }
+ ],
+ "camera": [
+  {
+   "at": 0,
+   "pos": [
+    2.8,
+    4.6,
+    6.8
+   ],
+   "look": [
+    -0.2,
+    0.9,
+    -1.8
+   ]
+  },
+  {
+   "at": 0.15,
+   "pos": [
+    0.55,
+    2.6,
+    1.3
+   ],
+   "look": [
+    -0.8,
+    0.95,
+    -2.4
+   ],
+   "move": 1.2
+  },
+  {
+   "at": "Kamu tepuk",
+   "pos": [
+    1.0,
+    2.1,
+    3.4
+   ],
+   "look": [
+    0.0,
+    1.2,
+    -1.5
+   ],
+   "move": 0.8
+  },
+  {
+   "at": "datang tiga",
+   "pos": [
+    0.5,
+    2.2,
+    4.4
+   ],
+   "look": [
+    -0.1,
+    1.45,
+    -1.7
+   ]
+  },
+  {
+   "at": "Jadi kamu",
+   "pos": [
+    0.0,
+    2.3,
+    3.9
+   ],
+   "look": [
+    0.8,
+    1.05,
+    -2.25
+   ]
+  },
+  {
+   "at": "Anginnya",
+   "pos": [
+    0.3,
+    2.5,
+    4.8
+   ],
+   "look": [
+    0.0,
+    1.35,
+    -2.0
+   ]
+  },
+  {
+   "at": "kipas mati",
+   "pos": [
+    1.3,
+    1.95,
+    3.2
+   ],
+   "look": [
+    0.7,
+    1.35,
+    -2.0
+   ]
+  },
+  {
+   "at": "Lalu kamu",
+   "pos": [
+    1.6,
+    3.1,
+    3.8
+   ],
+   "look": [
+    -0.6,
+    0.95,
+    -1.9
+   ]
+  },
+  {
+   "at": "sampai",
+   "pos": [
+    0.75,
+    2.4,
+    0.9
+   ],
+   "look": [
+    -0.95,
+    0.95,
+    -2.35
+   ]
+  },
+  {
+   "at": "Ternyata",
+   "pos": [
+    5.9,
+    3.6,
+    6.0
+   ],
+   "look": [
+    5.2,
+    0.8,
+    -1.5
+   ],
+   "move": 1.3
+  },
+  {
+   "at": "Satu ember",
+   "pos": [
+    5.9,
+    2.1,
+    2.2
+   ],
+   "look": [
+    5.3,
+    0.6,
+    -1.3
+   ]
+  },
+  {
+   "at": "Dalam",
+   "pos": [
+    5.4,
+    2.3,
+    4.0
+   ],
+   "look": [
+    5.25,
+    1.15,
+    -1.3
+   ]
+  },
+  {
+   "at": "Kuras",
+   "pos": [
+    5.0,
+    2.0,
+    2.7
+   ],
+   "look": [
+    5.35,
+    0.75,
+    -1.3
+   ]
+  },
+  {
+   "at": "lalu tutup",
+   "pos": [
+    5.6,
+    2.4,
+    3.6
+   ],
+   "look": [
+    5.55,
+    0.8,
+    -1.3
+   ]
+  },
+  {
+   "at": "Tanpa",
+   "pos": [
+    4.9,
+    2.3,
+    4.0
+   ],
+   "look": [
+    5.35,
+    0.85,
+    -1.3
+   ]
+  }
+ ],
+ "fx": [
+  {
+   "type": "sparkle",
+   "at": "Kamu tepuk+0.45",
+   "dur": 0.7,
+   "pos": [
+    0.05,
+    1.42,
+    -0.95
+   ],
+   "radius": 0.22,
+   "n": 9,
+   "size": 0.9
+  },
+  {
+   "type": "forceArrow",
+   "at": "Anginnya",
+   "until": "kipas mati",
+   "pos": [
+    0.55,
+    1.55,
+    -2.2
+   ],
+   "dir": [
+    -1,
+    0,
+    0.12
+   ],
+   "length": 0.55,
+   "color": "#8cccfc"
+  },
+  {
+   "type": "forceArrow",
+   "at": "Anginnya",
+   "until": "kipas mati",
+   "pos": [
+    0.55,
+    1.2,
+    -1.9
+   ],
+   "dir": [
+    -1,
+    0,
+    0.12
+   ],
+   "length": 0.55,
+   "color": "#8cccfc"
+  },
+  {
+   "type": "forceArrow",
+   "at": "Anginnya",
+   "until": "kipas mati",
+   "pos": [
+    0.55,
+    1.9,
+    -2.0
+   ],
+   "dir": [
+    -1,
+    0,
+    0.12
+   ],
+   "length": 0.55,
+   "color": "#8cccfc"
+  },
+  {
+   "type": "dust",
+   "at": "Kuras+0.5",
+   "dur": 0.7,
+   "on": "bucket",
+   "offset": [
+    0,
+    0.45,
+    0
+   ],
+   "color": "#9fd8ee",
+   "size": 0.12
+  },
+  {
+   "type": "sparkle",
+   "at": "tidak ada",
+   "dur": 2.5,
+   "on": "bucket",
+   "offset": [
+    0,
+    0.7,
+    0.2
+   ]
+  }
+ ],
+ "overlays": [
+  {
+   "type": "tag",
+   "at": 0.6,
+   "dur": 1.6,
+   "text": "NYAMUK?",
+   "size": "l",
+   "on": "m1",
+   "offset": [
+    0,
+    0.35,
+    0
+   ]
+  },
+  {
+   "type": "tag",
+   "at": "nyalakan",
+   "dur": 1.4,
+   "text": "kipas",
+   "color": "sky",
+   "on": "kipas",
+   "offset": [
+    0,
+    1.65,
+    0
+   ]
+  },
+  {
+   "type": "tag",
+   "at": "kelambu",
+   "dur": 1.5,
+   "text": "kelambu",
+   "on": "net",
+   "offset": [
+    0.55,
+    2.05,
+    1.0
+   ]
+  },
+  {
+   "type": "inset",
+   "at": "satu nyamuk",
+   "dur": 1.9,
+   "on": "m1",
+   "pos": [
+    0.35,
+    0.2,
+    0.75
+   ],
+   "look": [
+    0,
+    0.1,
+    0
+   ],
+   "y": 27,
+   "w": 440,
+   "h": 360
+  },
+  {
+   "type": "inset",
+   "at": "ratusan",
+   "until": "Dalam",
+   "on": "bucket",
+   "pos": [
+    0.02,
+    1.7,
+    0.45
+   ],
+   "look": [
+    0,
+    0.46,
+    0
+   ],
+   "y": 26,
+   "w": 520,
+   "h": 440
+  },
+  {
+   "type": "tag",
+   "at": "jentik",
+   "dur": 1.3,
+   "text": "jentik",
+   "color": "coral",
+   "on": "bucket",
+   "offset": [
+    0,
+    0.92,
+    0.1
+   ]
+  },
+  {
+   "type": "tag",
+   "at": "seminggu",
+   "dur": 1.8,
+   "text": "7 HARI",
+   "sub": "jadi nyamuk",
+   "color": "orange",
+   "size": 135,
+   "on": "bucket",
+   "offset": [
+    0,
+    2.25,
+    0
+   ]
+  },
+  {
+   "type": "tag",
+   "at": "sikat",
+   "dur": 1.2,
+   "text": "sikat",
+   "color": "sky",
+   "on": "bucket",
+   "offset": [
+    -0.1,
+    1.55,
+    0
+   ]
+  },
+  {
+   "type": "icon",
+   "at": "tidak ada",
+   "dur": 2.2,
+   "icon": "check",
+   "on": "bucket",
+   "offset": [
+    0,
+    1.45,
+    0
+   ],
+   "size": 170
+  }
+ ],
+ "night": [
+  [
+   0,
+   "Ternyata",
+   0.45
+  ]
+ ]
+}

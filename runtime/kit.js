@@ -215,9 +215,11 @@ export const props={
     const mkArm=side=>{const sh=G();sh.position.set(side*.215,.56,0);torso.add(sh);
       add(sh,sph(.05),shirt);add(sh,tube(.05,.046,o.long?.3:.17),shirt);if(!o.long)add(sh,tube(.043,.04,.3),skin,0,0,0);
       const el=G();el.position.y=-.3;sh.add(el);add(el,sph(.04),o.long?shirt:skin);add(el,tube(.04,.032,.27),o.long?shirt:skin);
-      const wr=G();wr.position.y=-.27;el.add(wr);add(wr,sph(1),skin,0,-.04,0).scale.set(.03,.048,.014);
-      [-.021,-.007,.007,.021].forEach((fx,i)=>{const f=add(wr,cap(.0085,.05+(i%3?.008:0)),skin,fx,-.1,.002,-.1);});
-      add(wr,cap(.01,.035),skin,side*-.03,-.06,.008,0,0,side*.7);
+      const wr=G();wr.position.y=-.27;el.add(wr);const finger=(r,len,x,y,z,rz=0)=>{const fm=add(wr,cap(r,len),skin,x,y,z,0,0,rz);fm.userData.noInk=true;
+        const hull=add(wr,cap(r+.0042,len),inkHull,x,y,z,0,0,rz);hull.userData.noInk=true;hull.castShadow=false};
+      finger(.032,.035,0,-.04,0);
+      [-.027,-.009,.009,.027].forEach((fx,i)=>finger(.0105,.042+(i%3?.01:0),fx,-.098,.004));
+      finger(.012,.032,side*-.042,-.056,.008,side*.75);
       return{sh,el,wr}};
     const arms=[mkArm(-1),mkArm(1)];
     const mkLeg=side=>{const hp=G();hp.position.set(side*.088,.93,0);root.add(hp);
@@ -270,6 +272,12 @@ export const props={
       else if(anim==='point'){arms[1].sh.rotation.x=-1.5;arms[1].el.rotation.x=-.05;arms[1].wr.rotation.x=0;torso.rotation.y=-.15;head.rotation.y=.12}
       else if(anim==='hold'){arms.forEach(a=>{a.sh.rotation.x=-.75;a.el.rotation.x=-1.0})}
       else if(anim==='sit'){legs.forEach(l=>{l.hp.rotation.x=-1.52;l.kn.rotation.x=1.52;l.an.rotation.x=-.1});root.position.y=-.46;torso.rotation.x=.05;arms.forEach(a=>{a.sh.rotation.x=-.5;a.el.rotation.x=-.9})}
+      else if(anim==='slap'||anim==='scratch'||anim==='scrub'){
+        g.updateMatrixWorld(true);const W=(x,y,z)=>g.localToWorld(new THREE.Vector3(x,y,z));
+        if(anim==='slap'){const k=(t*1.7)%1,open=k<.62?.26*Math.sin(Math.min(1,k/.45)*Math.PI/2):.26*Math.max(0,1-(k-.62)/.1);
+          g.userData.grip([W(-.035-open,1.42,.4),W(.035+open,1.42,.4)],[1,1]);head.rotation.x=.08}
+        else if(anim==='scratch'){g.userData.grip([W(-.13,1.7+Math.sin(t*17)*.025,.04),null],[1,0]);head.rotation.z=-.14;head.rotation.y=.12}
+        else{const a=t*9;g.userData.grip([W(-.14+Math.cos(a)*.08,.5+Math.sin(a)*.05,.42),W(.14+Math.cos(a)*.08,.5+Math.sin(a)*.05,.42)],[1,1]);head.rotation.x=.25}}
       else if(anim==='crossArms'){arms.forEach((a,i)=>{const s=i?1:-1;a.sh.rotation.x=-.42-i*.05;a.sh.rotation.z=s*.1;a.el.rotation.set(-.35,0,-s*1.62)});head.rotation.x=.06}
       else if(anim==='handsHead'){arms.forEach((a,i)=>{const s=i?1:-1;a.sh.rotation.set(-.2,0,s*2.5);a.el.rotation.set(-.15,0,s*2.1)});head.rotation.x=.12;head.rotation.y=Math.sin(t*3)*.08}
       else if(anim==='lookUp'){head.rotation.x=-.52;torso.rotation.x=-.07;head.rotation.y=Math.sin(t*1.3)*.1}
@@ -367,6 +375,7 @@ export const sets={
   studio(s){ground(s,'#e7d3ad',tex.tiles(30,30));skyline(s)},
 };
 
+const inkHull=new THREE.MeshBasicMaterial({color:'#1b1613',side:THREE.BackSide});
 export const kit = { THREE, rng, grad, mat, tex, label, add, box, cyl, sph, cap, G, normalize, props, sets };
 
 export function registerAssetModule(mod, aliasId = null) {

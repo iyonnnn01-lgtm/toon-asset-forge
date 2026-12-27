@@ -66,6 +66,7 @@ function actorState(x,t){
   let pos=a.pos||[0,0,0],rot=a.rot||0,scale=a.scale||1,anim=a.anim||'idle',prev=anim,animAt=-9,face=a.face||'neutral',show=!a.hidden,pop=null,xray=a.xray??1,land=-9,jy=0,tint=null,hold=null,place=null;
   for(const k of keys){
     if(t<k.at)break;const dur=k.dur||.6,u=clamp((t-k.at)/dur),p=(EASE[k.ease]||EASE.sine)(u);
+    if(k.jump&&k.to&&u<.16)land=k.at-.11+u*dur*.2; // crouch before take-off
     if(k.to){pos=lerp(pos,k.to,p);if(k.jump){jy+=4*k.jump*u*(1-u);if(u>=1)land=k.at+dur}}
     if(k.rot!==undefined)rot=num(rot,k.rot,p);if(k.spin)rot+=k.spin*2*Math.PI*p;if(k.scale!==undefined)scale=num(scale,k.scale,p);if(k.xray!==undefined)xray=num(xray,k.xray,p);
     if(k.anim&&k.anim!==anim){prev=anim;anim=k.anim;animAt=k.at}
@@ -74,6 +75,8 @@ function actorState(x,t){
     if(k.hold){if(place)pos=place.place;hold=k;place=null}
     if(k.place)place=k;
   }
+  if(a.buzz){const{r=.2,speed=1,seed=0}=a.buzz,q=t*speed+seed*1.7; // deterministic erratic flight
+    pos=[pos[0]+r*(Math.sin(q*3.1)+.5*Math.sin(q*7.3+1)),pos[1]+r*.6*(Math.sin(q*4.7+2)+.4*Math.sin(q*9.1)),pos[2]+r*.7*Math.sin(q*2.3+4)];rot+=Math.sin(q*3.1+1.6)*1.1}
   let grip=null;
   if(hold){const carried=carry(x,hold,place,t,pos,rot,scale);pos=carried.pos;rot=carried.rot;grip=carried.grip}
   else if(place){const u=clamp((t-place.at)/(place.dur||.6));pos=lerp(pos,place.place,EASE.sine(u))}
@@ -221,7 +224,7 @@ window.__seek=t=>{
   for(const s of V.fx||[])if(s.type==='shake'&&t>=s.at&&t<s.at+(s.dur||.5)){const k=(s.amp||.09)*(1-(t-s.at)/(s.dur||.5));cam.position.x+=Math.sin(t*71)*k;cam.position.y+=Math.sin(t*89+2)*k;cam.rotation.z+=Math.sin(t*57)*k*.12}
   cam.updateMatrixWorld();
   for(const e of effects){const tau=t-e.s.at,on=tau>=0&&tau<(e.s.dur??1e9);e.obj.visible=on;if(on){e.obj.position.copy(anchor(e.s,t));e.update(tau,t,cam)}}
-  const night=(V.night||[]).reduce((m,[a,b])=>Math.max(m,clamp((t-a)/.4)*clamp((b-t)/.4)),0);
+  const night=(V.night||[]).reduce((m,[a,b,k=1])=>Math.max(m,k*clamp((t-a)/.4)*clamp((b-t)/.4)),0);
   vig.style.opacity=night;hemi.intensity=1.3-night*.7;sun.intensity=2.1-night*1.6;
   scene.background.set(V.sky||'#93cbe8').lerp(new THREE.Color('#2a3766'),night);
   pass(cam,main,0,c.blur,Math.hypot(c.pos[0]-c.look[0],c.pos[1]-c.look[1],c.pos[2]-c.look[2]));

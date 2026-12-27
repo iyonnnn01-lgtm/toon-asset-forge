@@ -53,6 +53,8 @@ def resolve(node,words):
     if isinstance(node,list): return [resolve(x,words) for x in node]
     if not isinstance(node,dict): return node
     out={k:resolve(v,words) for k,v in node.items()}
+    if isinstance(out.get('night'),list): # [start, end, strength?] pairs may use phrases too
+        out['night']=[[when(x,words) if isinstance(x,str) else x for x in span] for span in out['night']]
     if isinstance(out.get('at'),str): out['at']=when(out['at'],words)
     if 'until' in out:
         end=when(out['until'],words) if isinstance(out['until'],str) else out['until']
