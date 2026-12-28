@@ -59,7 +59,15 @@ jobs:
 
       - name: Install dependencies
         run: |
-          sudo apt-get update && sudo apt-get install -y ffmpeg espeak-ng
+          need=""
+          for c in ffmpeg espeak-ng; do command -v "$c" >/dev/null || need="$need $c"; done
+          if [ -n "$need" ]; then
+            for attempt in 1 2 3; do
+              sudo timeout 3m apt-get install -y --no-install-recommends $need && break
+              sudo timeout 3m apt-get update || true
+            done
+          fi
+          for c in ffmpeg espeak-ng; do command -v "$c" >/dev/null || { echo "missing $c"; exit 1; }; done
           pip install --no-cache-dir playwright numpy opencv-python-headless
 
       - name: Voiceover, word timings, chunk list
@@ -110,7 +118,15 @@ jobs:
 
       - name: Install dependencies
         run: |
-          sudo apt-get update && sudo apt-get install -y ffmpeg espeak-ng
+          need=""
+          for c in ffmpeg; do command -v "$c" >/dev/null || need="$need $c"; done
+          if [ -n "$need" ]; then
+            for attempt in 1 2 3; do
+              sudo timeout 3m apt-get install -y --no-install-recommends $need && break
+              sudo timeout 3m apt-get update || true
+            done
+          fi
+          for c in ffmpeg; do command -v "$c" >/dev/null || { echo "missing $c"; exit 1; }; done
           pip install --no-cache-dir playwright numpy opencv-python-headless
 
       - name: Install Chromium
@@ -161,7 +177,15 @@ jobs:
 
       - name: Install dependencies
         run: |
-          sudo apt-get update && sudo apt-get install -y ffmpeg espeak-ng
+          need=""
+          for c in ffmpeg; do command -v "$c" >/dev/null || need="$need $c"; done
+          if [ -n "$need" ]; then
+            for attempt in 1 2 3; do
+              sudo timeout 3m apt-get install -y --no-install-recommends $need && break
+              sudo timeout 3m apt-get update || true
+            done
+          fi
+          for c in ffmpeg; do command -v "$c" >/dev/null || { echo "missing $c"; exit 1; }; done
           pip install --no-cache-dir playwright numpy opencv-python-headless
 
       - name: Join chunks and mix audio
