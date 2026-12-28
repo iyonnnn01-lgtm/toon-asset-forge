@@ -15,6 +15,10 @@
   eased, roughly one every 4-5 s, plus a continuous slow push and arc in between. Hard cuts are rare (median 1 per video).
 - The engine does this by default: `move` is 80 % of the time to the next key (0.7-2.8 s) and a slow arc alternates
   left / right. Set `move`, `orbit:0` or `move:0` only when you want something else.
+- Fewer, longer shots: about one travel every 4-5 s. `qa.py` warns when a new shot starts more often than every 2.6 s.
+- Set storyboard `"hero": "actorId"` so the camera turns enough to keep the main character whole.
+- Light and colour (median of the references): luma 0.53, saturation 0.41, contrast 0.15, only ~3 % very dark pixels.
+  Keep night scenes light (`night` strength 0.3-0.45).
 - Go close on the thing being named: a foot, a face, a part. Then pull back for the next problem.
 - Camera keys: `{at, pos, look, fov=38, move=auto, ease="sine", push=0.03, orbit=deg_per_s, follow="actorId", blur=0..1}`.
   With `follow`, `pos` and `look` are offsets from that actor. `blur` defocuses what is far from the look point.

@@ -30,6 +30,8 @@ def dead_time(board,limit=3.0):
             if n and k['at']<ks[n-1]['at']-.02: clash.append(f"cue order: {a.get('id',a.get('type'))} key {n} starts at {k['at']:.2f}s, before the key listed above it ({ks[n-1]['at']:.2f}s)")
             if 'to' in k and any('to' in m and k['at']<m['at']<k['at']+k.get('dur',.6)-.15 for m in ks[n+1:]): clash.append(f"cue overlap: {a.get('id',a.get('type'))} move at {k['at']:.2f}s is cut by the next move")
     ts=sorted({0.0,end,*[t for t in ev if isinstance(t,(int,float)) and 0<=t<=end]})
+    cams=len(b.get('camera',[]))
+    if cams>2 and end/cams<2.6: clash.append(f'busy camera: a new shot every {end/cams:.1f}s (references: one travel every ~4.5s, 1.8s long); merge shots')
     return clash+[f'dead time: nothing new for {y-x:.1f}s ({x:.1f}-{y:.1f}s)' for x,y in zip(ts,ts[1:]) if y-x>limit]
 
 def pick_times(board):

@@ -5,7 +5,7 @@ const W=1080,H=1920,clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
 // Camera easing measured from 38 reference moves: easeInOutSine (mean error .009), median length 1.1 s.
 const EASE={sine:x=>-(Math.cos(Math.PI*x)-1)/2,cubic:x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,linear:x=>x,out:x=>1-Math.pow(1-x,3),in:x=>x*x*x,back,
   bounce:x=>{const n=7.5625,d=2.75;return x<1/d?n*x*x:x<2/d?n*(x-=1.5/d)*x+.75:x<2.5/d?n*(x-=2.25/d)*x+.9375:n*(x-=2.625/d)*x+.984375}};
-const PUSH=.03,DRIFT=3.2,MAX_ORBIT=16; // push-in %/s and sideways arc deg/s while "holding"
+const PUSH=.034,DRIFT=4,MAX_ORBIT=18; // push-in %/s and sideways arc deg/s while "holding"
 // default travel time: most of the gap to the next shot, so the camera arrives just before it leaves again
 function moveOf(k){if(k.move!==undefined)return k.move;const i=V.camera.indexOf(k),n=V.camera[i+1];return clamp(((n?n.at:k.at+3)-k.at)*.8,.7,2.8)}
 const lerp=(a,b,p)=>a.map((v,i)=>v+(b[i]-v)*p),num=(a,b,p)=>a+(b-a)*p;
@@ -56,7 +56,7 @@ window.__init=async video=>{
       vec3 col=mix(texture2D(c,v).rgb,vec3(.0018),e);
       float amt=blur*clamp(abs(z0-focus)/max(focus,1.)*1.6-.25,0.,1.);
       if(amt>.01){vec3 s=col;for(int i=1;i<=14;i++){float a=float(i)*2.39996,rr=sqrt(float(i)/14.)*amt*16.;s+=texture2D(c,v+vec2(cos(a),sin(a))*rr*px).rgb;}col=s/15.;}
-      col=mix(vec3(dot(col,vec3(.299,.587,.114))),col,.82);col*=.95+.07*no(v*size/34.)+.035*no(v*size/3.);
+      col=mix(vec3(dot(col,vec3(.299,.587,.114))),col,.84);col*=1.09+.07*no(v*size/34.)+.035*no(v*size/3.);
       gl_FragColor=vec4(col,1.);
       #include <colorspace_fragment>
     }`});
@@ -227,9 +227,14 @@ window.__seek=t=>{
   const c=camAt(t);cam.position.set(c.pos[0]+Math.sin(t*.8)*.008,c.pos[1]+Math.sin(t*1.1+1)*.007,c.pos[2]);cam.fov=c.fov;cam.updateProjectionMatrix();cam.lookAt(...c.look);
   for(const s of V.fx||[])if(s.type==='shake'&&t>=s.at&&t<s.at+(s.dur||.5)){const k=(s.amp||.09)*(1-(t-s.at)/(s.dur||.5));cam.position.x+=Math.sin(t*71)*k;cam.position.y+=Math.sin(t*89+2)*k;cam.rotation.z+=Math.sin(t*57)*k*.12}
   cam.updateMatrixWorld();
+  // keep the hero whole: if they are half out of frame, turn toward them (fades out for deliberate detail shots)
+  const hero=V.hero&&actorBy(V.hero);if(hero&&hero.g.visible){
+    const x=new THREE.Vector3(hero.g.position.x,hero.g.position.y+1.1*hero.g.scale.y,hero.g.position.z).project(cam);
+    const over=Math.abs(x.x)-.56,w=clamp((1.75-Math.abs(x.x))/.45);
+    if(x.z<1&&over>0&&w>0){const half=Math.tan(cam.fov*Math.PI/360)*cam.aspect;cam.rotateOnWorldAxis(new THREE.Vector3(0,1,0),-Math.sign(x.x)*Math.atan(over*half)*w);cam.updateMatrixWorld()}}
   for(const e of effects){const tau=t-e.s.at,on=tau>=0&&tau<(e.s.dur??1e9);e.obj.visible=on;if(on){e.obj.position.copy(anchor(e.s,t));e.update(tau,t,cam)}}
   const night=(V.night||[]).reduce((m,[a,b,k=1])=>Math.max(m,k*clamp((t-a)/.4)*clamp((b-t)/.4)),0);
-  vig.style.opacity=night;hemi.intensity=1.3-night*.7;sun.intensity=2.1-night*1.6;
+  vig.style.opacity=night;hemi.intensity=1.38-night*.55;sun.intensity=2.15-night*1.35;
   scene.background.set(V.sky||'#93cbe8').lerp(new THREE.Color('#2a3766'),night);
   pass(cam,main,0,c.blur,Math.hypot(c.pos[0]-c.look[0],c.pos[1]-c.look[1],c.pos[2]-c.look[2]));
   ov.innerHTML='';
