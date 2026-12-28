@@ -23,8 +23,14 @@ def dead_time(board,limit=3.0):
     sb=json.loads(Path(board).read_text());words=get_words(sb,None);end=words[-1]['e']+.6
     b=resolve({k:v for k,v in sb.items() if k not in('words','script')},words)
     ev=[c['at'] for c in b.get('camera',[])]+[o['at'] for o in b.get('overlays',[])]+[f['at'] for f in b.get('fx',[])]+[k['at'] for a in b.get('actors',[]) for k in a.get('keys',[])]
+    clash=[]
+    for a in b.get('actors',[]):
+        ks=[k for k in a.get('keys',[]) if isinstance(k.get('at'),(int,float))]
+        for n,k in enumerate(ks): # listed in story order: with real voice timings a later step must not start earlier
+            if n and k['at']<ks[n-1]['at']-.02: clash.append(f"cue order: {a.get('id',a.get('type'))} key {n} starts at {k['at']:.2f}s, before the key listed above it ({ks[n-1]['at']:.2f}s)")
+            if 'to' in k and any('to' in m and k['at']<m['at']<k['at']+k.get('dur',.6)-.15 for m in ks[n+1:]): clash.append(f"cue overlap: {a.get('id',a.get('type'))} move at {k['at']:.2f}s is cut by the next move")
     ts=sorted({0.0,end,*[t for t in ev if isinstance(t,(int,float)) and 0<=t<=end]})
-    return [f'dead time: nothing new for {y-x:.1f}s ({x:.1f}-{y:.1f}s)' for x,y in zip(ts,ts[1:]) if y-x>limit]
+    return clash+[f'dead time: nothing new for {y-x:.1f}s ({x:.1f}-{y:.1f}s)' for x,y in zip(ts,ts[1:]) if y-x>limit]
 
 def pick_times(board):
     sb=json.loads(Path(board).read_text());words=get_words(sb,None);dur=words[-1]['e']+.6

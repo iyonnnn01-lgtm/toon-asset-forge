@@ -22,3 +22,6 @@ Lihat **`SETUP_20_AKUN.txt`** untuk panduan lengkap pemakaian harian di ke-20 ak
 
 ## Output & motion
 1080x1920, 60 fps, H.264 + 48 kHz stereo at about -20 LUFS. See [`references/motion-effects.md`](references/motion-effects.md) for the camera, pose, effect, overlay and SFX reference, and `examples/demo_kitchen.json` for a worked storyboard. Cloud renders run 5 s chunks in parallel. Verify a file with `python3 scripts/check_spec.py video.mp4`.
+
+## Writing the script
+Start with [`references/script-writing.md`](references/script-writing.md) (structure and pacing measured from the references) and check it with `python3 scripts/lint_script.py board.json`.

@@ -7,11 +7,12 @@ description: Make vertical (1080x1920) explainer shorts in the "continuous 3D to
 
 Self-contained Three.js + Playwright + FFmpeg renderer upgraded with a **modular `.js` asset plugin loader** (`runtime/assets/`) and **GitHub Actions cloud render/QA bridge** (`scripts/gh_forge.sh`, modeled after `render-release`). Works across **20 parallel Claude accounts** using only a transient `GH_TOKEN` (no Anthropic API key, no manual branches or folders). Reply in the user's language (often Indonesian).
 
-## Read first: `references/motion-effects.md`
+## Read first: `references/script-writing.md`, then `references/motion-effects.md`
+Write and lint the script before building the world (`scripts/lint_script.py`).
 It holds the measured output spec (1080x1920 at 60 fps, text sizes, camera timing, loudness) and every actor pose, 3D effect, overlay and SFX name. Read it before writing any `storyboard.json`. `examples/demo_kitchen.json` is a worked example; `examples/fx_gallery.json` shows the effects.
 
 ## Look (Calibrated Across the Reference Videos)
-- **One persistent 3D world per video**, never slides. Real perspective camera (fov ~38) that flies between subjects with sine-eased moves of about 1.1 s and slowly pushes in while holding. Open with a high establishing shot that swoops down in the first second.
+- **One persistent 3D world per video**, never slides. Real perspective camera (fov ~38) that flies between subjects with long sine-eased travels and never fully stops. Open with a high establishing shot that swoops down in the first second.
 - **Toon shading + Ink outlines**: 3-step `MeshToonMaterial` ramp (`kit.mat`), warm key light + hard cast shadows, built-in Depth+Normal ink outlines & subtle paper grain. NEVER use PBR materials (`MeshStandardMaterial`, `MeshPhysicalMaterial`).
 - **12-Video Texture Palette (`kit.tex`)**: `grass`, `planks`, `woodPlanks`, `bricks`, `tiles`, `tileFloor`, `stripes`, `paint`, `plaid`, `tiger*`, plus `wallpaper` (`diamond`, `stripes`, `leaves`, `dots`, `pegboard`), `asphalt`, `gingham`, `hatch` (mechanical cutaways), `copper`, `container`, `cardboard`, `sign`.
 - **Text**: 1–2 word white captions with ink stroke at 68.5 % height; sparse Poppins 900 keyword labels (mostly 60-145 px) anchored to the object they name; read **Labels** in `references/motion-effects.md` before adding one.

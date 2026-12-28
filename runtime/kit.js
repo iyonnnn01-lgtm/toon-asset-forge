@@ -272,6 +272,12 @@ export const props={
       else if(anim==='point'){arms[1].sh.rotation.x=-1.5;arms[1].el.rotation.x=-.05;arms[1].wr.rotation.x=0;torso.rotation.y=-.15;head.rotation.y=.12}
       else if(anim==='hold'){arms.forEach(a=>{a.sh.rotation.x=-.75;a.el.rotation.x=-1.0})}
       else if(anim==='sit'){legs.forEach(l=>{l.hp.rotation.x=-1.52;l.kn.rotation.x=1.52;l.an.rotation.x=-.1});root.position.y=-.46;torso.rotation.x=.05;arms.forEach(a=>{a.sh.rotation.x=-.5;a.el.rotation.x=-.9})}
+      else if(anim==='faceCover'||anim==='handsHips'){g.updateMatrixWorld(true);const W=(x,y,z)=>g.localToWorld(new THREE.Vector3(x,y,z));
+        if(anim==='faceCover'){g.userData.grip([W(-.075,1.66,.15),W(.075,1.66,.15)],[1,1]);head.rotation.x=.22;head.rotation.y=Math.sin(t*9)*.09;torso.rotation.x=.1}
+        else{g.userData.grip([W(-.2,1.02,.06),W(.2,1.02,.06)],[1,1]);torso.rotation.x=-.06;head.rotation.x=-.08;head.rotation.y=Math.sin(t*2)*.14}}
+      else if(anim==='footItch'){const q=Math.sin(t*15);legs[0].hp.rotation.x=-.85;legs[0].kn.rotation.x=1.55+q*.16;legs[0].an.rotation.x=q*.3;torso.rotation.x=.2;torso.rotation.z=-.05;head.rotation.x=.48;arms.forEach((a,i)=>{a.sh.rotation.z=(i?1:-1)*.42})}
+      else if(anim==='confused'){head.rotation.x=-.34;head.rotation.z=.19+Math.sin(t*2.2)*.05;head.rotation.y=Math.sin(t*1.1)*.12;arms.forEach((a,i)=>{a.sh.rotation.z=(i?1:-1)*.2;a.el.rotation.x=-.12})}
+      else if(anim==='sit'){legs.forEach((l,i)=>{l.hp.rotation.x=-1.52;l.kn.rotation.x=1.5+Math.sin(t*2.4+i*2)*.14;l.an.rotation.x=0});root.position.y=-.44;arms.forEach(a=>{a.sh.rotation.x=-.45;a.el.rotation.x=-.75});head.rotation.y=Math.sin(t*.9)*.2}
       else if(anim==='slap'||anim==='scratch'||anim==='scrub'){
         g.updateMatrixWorld(true);const W=(x,y,z)=>g.localToWorld(new THREE.Vector3(x,y,z));
         if(anim==='slap'){const k=(t*1.7)%1,open=k<.62?.26*Math.sin(Math.min(1,k/.45)*Math.PI/2):.26*Math.max(0,1-(k-.62)/.1);

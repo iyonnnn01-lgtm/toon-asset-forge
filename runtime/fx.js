@@ -120,6 +120,7 @@ export const FX = {
 
 const I = (body, vb = '0 0 100 100') => `<svg viewBox="${vb}" width="100%" height="100%" stroke="#1b1b1b" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" fill="none">${body}</svg>`;
 export const ICONS = {
+  anger: I('<g stroke="#e8392f" stroke-width="11"><path d="M38 12q4 22-26 26M62 12q-4 22 26 26M38 88q4-22-26-26M62 88q-4-22 26-26"/></g>'),
   question: I('<path d="M32 34c0-24 38-24 38 0 0 16-20 14-20 34" stroke="#f5a623" stroke-width="15"/><circle cx="50" cy="88" r="8" fill="#f5a623" stroke="none"/>'),
   exclaim: I('<path d="M50 12v50" stroke="#e8392f" stroke-width="17"/><circle cx="50" cy="86" r="9" fill="#e8392f" stroke="none"/>'),
   heart: I('<path d="M50 86C-8 46 18 8 50 34 82 8 108 46 50 86Z" fill="#e8392f"/>'),

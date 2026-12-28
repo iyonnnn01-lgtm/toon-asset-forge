@@ -10,11 +10,13 @@
 | Caption | 1-2 words, centre y about 68.5 %, x-height about 46 px, pops from ~80 % in ~4 frames | 82 px Poppins 600 |
 | Keyword label | Poppins **900**, mostly 60-145 px (small part tags 35-60), ink stroke, soft low shadow, anchored in the world | `tag` / `title`, sizes `s` 55, `m` 100, `l` 140 |
 
-## Camera language (what makes it feel right)
-- One continuous world. Hard cuts are rare (0-3 per 45 s); move the camera instead.
-- A move lasts about **1.1 s** (typical 0.45-1.4 s), eased `easeInOutSine`, roughly one every 2-4 s.
-- Never freeze: push in or out 1-3 %/s while holding; use a slow `orbit` for machines and products.
-- Camera keys: `{at, pos, look, fov=38, move=1.1, ease="sine", push=0.018, orbit=deg_per_s, follow="actorId", blur=0..1}`.
+## Camera language (measured on all 11 videos, full length)
+- **The camera almost never parks**: it is moving about 78 % of the time. Travels are long (median 1.8 s, some 4-5 s),
+  eased, roughly one every 4-5 s, plus a continuous slow push and arc in between. Hard cuts are rare (median 1 per video).
+- The engine does this by default: `move` is 80 % of the time to the next key (0.7-2.8 s) and a slow arc alternates
+  left / right. Set `move`, `orbit:0` or `move:0` only when you want something else.
+- Go close on the thing being named: a foot, a face, a part. Then pull back for the next problem.
+- Camera keys: `{at, pos, look, fov=38, move=auto, ease="sine", push=0.03, orbit=deg_per_s, follow="actorId", blur=0..1}`.
   With `follow`, `pos` and `look` are offsets from that actor. `blur` defocuses what is far from the look point.
   `move:0` is a hard cut. Use `move:0.45` for an urgent whip.
 - Portrait framing: at 6 m the frame is only about 2.3 m wide. Keep hero + character within that.
@@ -24,7 +26,7 @@
 `at, dur=0.6, ease (sine|cubic|linear|out|in|back|bounce), to, rot, scale, anim, face, show`,
 `jump` (arc height in metres, with automatic stretch and landing squash), `spin` (full turns),
 `xray` (0..1 opacity: see inside things), `tint` (colour flash for `dur`).
-- Person anims: `idle walk run talk point think panic cheer crossArms handsHead lookUp lie crouch reach phone work shiver slap scratch scrub`.
+- Person anims: `idle walk run talk point think panic cheer crossArms handsHead lookUp lie crouch reach phone work shiver slap scratch scrub faceCover handsHips footItch confused sit`.
   Pose changes cross-fade over 0.25 s.
 - Faces: `neutral happy sad angry shocked sleep`.
 - Give every beat a reaction: pose + face + a small move or jump. A character standing still for more than 3 s looks broken.
@@ -101,11 +103,23 @@ utensils, picture) goes at `z=-3.29`.
   Change something every 1-3 s and move the camera to a second area at least once.
 
 ## Check before the final render
+- `qa.py` also prints `cue order` / `cue overlap`: list each actor's keys in story order; a faster or slower voice
+  must not make a later step start before an earlier one.
 - Time against the real voice, not the estimate: `python3 scripts/tts_words.py board.json -o vo.wav` (on a copy)
   writes word timings into the board, then run `qa.py` on it.
 - `qa.py` lists `dead time` (more than 3 s with nothing new). It only counts authored events, so also look for a
   character who just stands there.
 - Move the camera **before** a jump or a fast walk, and remove objects only after the camera has left them.
+
+## Acting (characters perform every sentence)
+| line says | pose | add |
+|---|---|---|
+| hates it, ashamed, scared | `faceCover` | `emote` `anger` |
+| itches, hurts, stepped on | `footItch` | camera close on the foot |
+| proud, ready, fixed | `handsHips` | face `happy` |
+| confused, does not understand | `confused` | `emote` `question` |
+| waits, rests, refuses to leave | `sit` (place on a seat) | |
+`{"type":"emote","on":"id","icon":"anger|question|exclaim|drop|heart|zzz","at":...,"dur":1.2}` floats above the head.
 
 ## Sound
 SFX are added automatically for camera moves, overlays, effects and jumps. Override per item with `"sfx": "name"`

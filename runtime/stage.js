@@ -5,7 +5,9 @@ const W=1080,H=1920,clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
 // Camera easing measured from 38 reference moves: easeInOutSine (mean error .009), median length 1.1 s.
 const EASE={sine:x=>-(Math.cos(Math.PI*x)-1)/2,cubic:x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,linear:x=>x,out:x=>1-Math.pow(1-x,3),in:x=>x*x*x,back,
   bounce:x=>{const n=7.5625,d=2.75;return x<1/d?n*x*x:x<2/d?n*(x-=1.5/d)*x+.75:x<2.5/d?n*(x-=2.25/d)*x+.9375:n*(x-=2.625/d)*x+.984375}};
-const CAM_MOVE=1.1,PUSH=.018;
+const PUSH=.03,DRIFT=3.2,MAX_ORBIT=16; // push-in %/s and sideways arc deg/s while "holding"
+// default travel time: most of the gap to the next shot, so the camera arrives just before it leaves again
+function moveOf(k){if(k.move!==undefined)return k.move;const i=V.camera.indexOf(k),n=V.camera[i+1];return clamp(((n?n.at:k.at+3)-k.at)*.8,.7,2.8)}
 const lerp=(a,b,p)=>a.map((v,i)=>v+(b[i]-v)*p),num=(a,b,p)=>a+(b-a)*p;
 let V,R,scene,cam,sun,hemi,qs,qc,pm,main,actors=[],effects=[],cams=[],insets=new Map();
 const ov=document.getElementById('ov'),vig=document.getElementById('vig');
@@ -107,15 +109,16 @@ function anchor(o,t){ // world point of an actor (+offset) or of an explicit pos
 
 // ---------- camera: sine-eased moves, slow push-in while holding, optional orbit / follow / focus blur ----------
 function shot(k,t){
-  const age=Math.max(0,t-k.at-(k===V.camera[0]?0:(k.move??CAM_MOVE)));let pos=k.pos,look=k.look;
+  const first=k===V.camera[0],age=Math.max(0,t-k.at-(first?0:moveOf(k)*.6));let pos=k.pos,look=k.look;
   if(k.follow){const x=actorBy(k.follow);if(!x)throw new Error('camera follow: no actor '+k.follow);const a=actorState(x,t).pos;pos=[a[0]+pos[0],a[1]+pos[1],a[2]+pos[2]];look=[a[0]+look[0],a[1]+look[1],a[2]+look[2]]}
-  if(k.orbit){const th=k.orbit*Math.PI/180*Math.max(0,t-k.at),dx=pos[0]-look[0],dz=pos[2]-look[2];pos=[look[0]+dx*Math.cos(th)+dz*Math.sin(th),pos[1],look[2]-dx*Math.sin(th)+dz*Math.cos(th)]}
+  const orbit=k.orbit??(k.move===0?0:(V.camera.indexOf(k)%2?-DRIFT:DRIFT));
+  if(orbit){const th=clamp(orbit*Math.max(0,t-k.at),-MAX_ORBIT,MAX_ORBIT)*Math.PI/180,dx=pos[0]-look[0],dz=pos[2]-look[2];pos=[look[0]+dx*Math.cos(th)+dz*Math.sin(th),pos[1],look[2]-dx*Math.sin(th)+dz*Math.cos(th)]}
   const push=Math.max(-.12,Math.min(.12,age*(k.push??PUSH)));
   return{pos:lerp(pos,look,push),look,fov:k.fov||38,blur:k.blur||0};
 }
 function camEval(i,t){
   const{k,from}=cams[i];const to=shot(k,t);if(!from)return to;
-  const m=k.move??CAM_MOVE,p=m?(EASE[k.ease]||EASE.sine)(clamp((t-k.at)/m)):1;
+  const m=moveOf(k),p=m?(EASE[k.ease]||EASE.sine)(clamp((t-k.at)/m)):1;
   return{pos:lerp(from.pos,to.pos,p),look:lerp(from.look,to.look,p),fov:num(from.fov,to.fov,p),blur:num(from.blur,to.blur,p)};
 }
 const camAt=t=>{let i=0;while(i+1<cams.length&&cams[i+1].k.at<=t)i++;return camEval(i,t)};
@@ -179,6 +182,7 @@ function overlay(o,t){
   else if(o.type==='ff')el(at(50,o.y??11,1)+`opacity:${.65+.35*Math.sin(t*9)};width:130px;height:70px`,`<svg viewBox="0 0 130 70" width="130" height="70" fill="#fdf3da" stroke="#1b1b1b" stroke-width="7" stroke-linejoin="round"><path d="M6 6L62 35 6 64zM66 6l56 29-56 29z"/></svg>`);
   else if(o.type==='pill')el(at(o.x??50,o.y??12)+card+'border-radius:30px;padding:6px 30px;font-weight:800;font-size:54px;color:#1b1b1b',esc(o.text));
   else if(o.type==='label')el(at(o.x??50,o.y??10,1)+`display:flex;align-items:center;gap:14px;font-weight:800;font-size:40px;letter-spacing:2px;color:#fdf3da;-webkit-text-stroke:7px #1b1b1b;paint-order:stroke fill;opacity:${.92*clamp(age/.15)*clamp(left/.15)}`,`<span style="width:44px;height:44px">${ICONS.clock}</span>${esc(o.text)}`);
+  else if(o.type==='emote'){const[x,y,on]=where({on:o.on,offset:o.offset||[.24,2.02,0],world:o.world},t),s=o.size||86;if(on)el(at(x,y+Math.sin(age*9)*.25)+`width:${s}px;height:${s}px`,ICONS[o.icon]||ICONS.question)}
   else if(o.type==='icon'){const[x,y,on]=where(o,t,50,28),s=o.size||170;if(on)el(at(x,y)+`width:${s}px;height:${s}px`,ICONS[o.icon]||ICONS.exclaim)}
   else if(o.type==='badge'){const[x,y,on]=where(o,t,50,24),s=o.size||128;if(!on)return;const inner=ICONS[o.icon]||`<div style="font-weight:800;font-size:${s*.55}px;text-align:center;line-height:${s-12}px">${esc(o.icon||'!')}</div>`;
     el(at(x,y)+card+`width:${s}px;height:${s}px;border-radius:50%;box-sizing:border-box`,`<div style="position:absolute;inset:${ICONS[o.icon]?s*.14:0}px">${inner}</div>${o.crossed?`<div style="position:absolute;inset:-6px">${ICONS.no}</div>`:''}`)}

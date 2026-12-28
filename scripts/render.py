@@ -30,15 +30,28 @@ def get_words(sb,audio):
 
 def captions(words):
     """1-2 words per card, lowercase, as in the reference."""
-    small={'a','an','the','to','if','you','your','so','and','of','in','on','is','it','he','di','ke','dan','yang','si'}
+    small={'a','an','the','to','if','you','your','so','and','of','in','on','is','it','he','di','ke','dan','yang','si','itu','kamu'}
     out=[];i=0
     while i<len(words):
         g=[words[i]];i+=1
-        if i<len(words) and norm(g[0]['w']) in small and g[0]['w'][-1] not in '.,?!' and len(norm(words[i]['w']))<=8: g.append(words[i]);i+=1
+        if i<len(words) and g[0]['w'][-1] not in '.,?!':
+            joined=len(norm(g[0]['w']))+1+len(norm(words[i]['w']))
+            if joined<=(13 if norm(g[0]['w']) in small else 11): g.append(words[i]);i+=1
         out.append({'text':' '.join(w['w'] for w in g).lower().strip('.,!?'),'s':g[0]['s'],'e':g[-1]['e']})
     for a,b in zip(out,out[1:]):
         if b['s']-a['e']<.35:a['e']=b['s']
     return out
+
+def dedupe(caps,overlays):
+    """A label that names something replaces the caption for those words ("hideCaption": true hides all)."""
+    labels=[o for o in overlays if o.get('type') in('tag','title')]
+    def hidden(c):
+        for o in labels:
+            if c['e']<=o['at']-.15 or c['s']>=o['at']+min(o.get('dur',1.6),1.2): continue
+            said={norm(w) for w in (str(o.get('text',''))+' '+str(o.get('sub',''))).split()}
+            if o.get('hideCaption') or all(norm(w) in said for w in c['text'].split()): return True
+        return False
+    return [c for c in caps if not hidden(c)]
 
 def when(spec,words):
     """'a box', 'box#2' (second occurrence) or 'a box+0.4' -> seconds."""
@@ -76,7 +89,7 @@ def sfx_bank():
      'boom':add(tone(.9,90,35,4.5,.7),noise(.9,40,1.6,lambda x:(1-x)**3)),'click':noise(.02,2,.25,lambda x:1-x),
      'rise':tone(.35,300,900,3,.12),'rain':noise(1.0,4,.10,lambda x:np.ones_like(x))}
 FX_SFX={'burst':'boom','dust':'thud','sparkle':'sparkle','spinArrow':'rise','forceArrow':'rise','beam':'rise'}
-OV_SFX={'title':'pop','tag':'pop','pill':'pop','bubble':'pop','counter':'ding','inset':'whoosh','ff':'click','rec':'click','flash':'click','badge':'pop','label':'click','icon':'pop'}
+OV_SFX={'emote':'pop','title':'ding','tag':'ding','pill':'pop','bubble':'pop','counter':'ding','inset':'whoosh','ff':'click','rec':'click','flash':'click','badge':'pop','label':'click','icon':'pop'}
 ICON_SFX={'check':'ding','cross':'buzz','no':'buzz'}
 
 def mix_audio(video,total,vo,path):
@@ -123,7 +136,7 @@ def main():
         last=int(round(total*x.fps));step=int(round(x.plan*x.fps))
         print(json.dumps([{'i':f'{n:03d}','start':f/x.fps,'end':min(f+step,last)/x.fps} for n,f in enumerate(range(0,last,step))]));return
     video=resolve({k:v for k,v in sb.items() if k not in('words','script')},words)
-    video['captions']=captions(words);video['camera'].sort(key=lambda k:k['at'])
+    video['captions']=dedupe(captions(words),video.get('overlays',[]));video['camera'].sort(key=lambda k:k['at'])
     total=duration(x.audio) if x.audio else words[-1]['e']+.6
     video['duration']=total
     frame=lambda t:int(round(t*x.fps))
