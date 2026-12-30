@@ -125,6 +125,29 @@ utensils, picture) goes at `z=-3.29`.
 | waits, rests, refuses to leave | `sit` (place on a seat) | |
 `{"type":"emote","on":"id","icon":"anger|question|exclaim|drop|heart|zzz","at":...,"dur":1.2}` floats above the head.
 
+## Build-up explainers (something is assembled step by step)
+- Make ONE asset with named parts and drive it with actor key `state`: `{"at":"legs","state":{"legs":1},"dur":1.2}`.
+  The asset implements `root.userData.state = (values, t) => {...}`; parts pop in as their value rises.
+  Full example: `runtime/assets/prop-drum-grill-v2.js` + `examples/demo_drum.json` (104 s, real voiceover).
+- Camera key `"fit": ["grill","cook"]` pans and pulls back until everything listed is inside the frame
+  (`margin`, default 1.08). Use it on group shots; leave it off close-ups.
+- Alternate near / far and left / right between neighbouring shots, otherwise travel is too small to feel.
+- Person key `"hands": [x,y,z]` puts both hands on a world point (a lid edge); `"hands": null` lets go.
+- Work poses with a visible tool: `drill weld saw`, and `push`. Effect `sparks`.
+- Clothing: person options `apron`, `cap`, `belt`, `collar`.
+
+## World design (sampled across all 11 videos)
+- One compact stage per video, seen from above at three quarters (about 20-35 degrees down), never at eye level.
+- Layers behind it: fence or wall, houses, rounded hills, a big flat sun with halo, flat cartoon clouds.
+- Textured ground with tufts, pebbles and leaves; a workbench / table / plants so no area is empty.
+- A second spot the action moves to (shade, another room) gives the camera a long travel.
+- `runtime/assets/world-grill-yard-v1.js` is a worked backyard.
+
+## Transitions and effects (measured)
+- Very few hard cuts (about 2 per minute), short darkening for mood, an occasional white flash at the loop point,
+  `ff` / rewind icons for time jumps. Travel the camera instead of cutting.
+- No music bed. A distinct chime on naming labels is rare (4 % of labels), so labels use a soft pop.
+
 ## Sound
 SFX are added automatically for camera moves, overlays, effects and jumps. Override per item with `"sfx": "name"`
 or `"sfx": "none"`, or add `"sfx": [{"at": 2.1, "name": "ding", "gain": 0.8}]`.

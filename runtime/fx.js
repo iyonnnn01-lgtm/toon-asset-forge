@@ -39,6 +39,13 @@ function puffs(spec, { color, n, rise, spread, size, life }) {
 
 export const FX = {
   smoke: s => puffs(s, { color: s.color || '#b9bec6', n: s.n || 26, rise: s.height || 2, spread: .22, size: s.size || .24, life: 2.4 }),
+  sparks(spec) { // welding / drilling / cutting
+    const obj = G(), r = rng(spec.seed || 17), geo = new THREE.TetrahedronGeometry(.018);
+    const P = Array.from({ length: spec.n || 34 }, (_, i) => ({ m: mesh(obj, geo, flat(i % 3 ? '#ffd23f' : '#fff6c2')), a: r() * 6.283, up: r() * 1.6 - .2, v: .8 + r() * 1.5, o: r() }));
+    const core = mesh(obj, new THREE.IcosahedronGeometry(.045, 0), flat('#ffffff'));
+    return { obj, update(tau) { core.scale.setScalar(.7 + .6 * Math.abs(Math.sin(tau * 37))); for (const p of P) { const k = (tau * 2.2 + p.o) % 1, s = k * .45;
+      p.m.position.set(Math.cos(p.a) * p.v * s, p.up * p.v * s - 2.4 * s * s, Math.sin(p.a) * p.v * s); p.m.scale.setScalar((1 - k) * (spec.size || 1.4)); p.m.rotation.set(k * 9, p.a, 0); } } };
+  },
   dust(spec) {
     const obj = G(), r = rng(spec.seed || 4), n = spec.n || 11, s = spec.size || .14;
     const P = Array.from({ length: n }, (_, i) => ({ m: cloud(obj, spec.color || '#d9c7a3'), a: i / n * 6.283 + r() * .5, s: .7 + r() * .6 }));

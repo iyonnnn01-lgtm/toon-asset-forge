@@ -59,6 +59,7 @@ jobs:
           python3 scripts/qa.py lineup --out output/qa-lineup
           python3 scripts/qa.py examples/demo_modular_atm.json --out output/qa-modular
           python3 scripts/qa.py examples/demo_kitchen.json --out output/qa-kitchen --assets-dir runtime/assets
+          python3 scripts/qa.py examples/demo_drum.json --out output/qa-drum --assets-dir runtime/assets --times 5,18,42,68,97
           python3 scripts/qa.py examples/demo_nyamuk.json --out output/qa-nyamuk --assets-dir runtime/assets
           python3 scripts/qa.py examples/fx_gallery.json --out output/qa-fx --times 0.6,1.3,2.1,3.2,4.2,4.5,5.4
 

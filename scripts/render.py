@@ -88,8 +88,8 @@ def sfx_bank():
      'buzz':np.sign(tone(.28,150,120,4,1))*.09,'thud':add(tone(.22,110,55,16,.6),noise(.08,8,.25,lambda x:(1-x)**3)),
      'boom':add(tone(.9,90,35,4.5,.7),noise(.9,40,1.6,lambda x:(1-x)**3)),'click':noise(.02,2,.25,lambda x:1-x),
      'rise':tone(.35,300,900,3,.12),'rain':noise(1.0,4,.10,lambda x:np.ones_like(x))}
-FX_SFX={'burst':'boom','dust':'thud','sparkle':'sparkle','spinArrow':'rise','forceArrow':'rise','beam':'rise'}
-OV_SFX={'emote':'pop','title':'ding','tag':'ding','pill':'pop','bubble':'pop','counter':'ding','inset':'whoosh','ff':'click','rec':'click','flash':'click','badge':'pop','label':'click','icon':'pop'}
+FX_SFX={'sparks':'click','burst':'boom','dust':'thud','sparkle':'sparkle','spinArrow':'rise','forceArrow':'rise','beam':'rise'}
+OV_SFX={'emote':'pop','title':'pop','tag':'pop','pill':'pop','bubble':'pop','counter':'ding','inset':'whoosh','ff':'click','rec':'click','flash':'click','badge':'pop','label':'click','icon':'pop'}
 ICON_SFX={'check':'ding','cross':'buzz','no':'buzz'}
 
 def mix_audio(video,total,vo,path):

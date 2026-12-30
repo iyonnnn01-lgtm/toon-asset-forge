@@ -5,11 +5,11 @@ const W=1080,H=1920,clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
 // Camera easing measured from 38 reference moves: easeInOutSine (mean error .009), median length 1.1 s.
 const EASE={sine:x=>-(Math.cos(Math.PI*x)-1)/2,cubic:x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,linear:x=>x,out:x=>1-Math.pow(1-x,3),in:x=>x*x*x,back,
   bounce:x=>{const n=7.5625,d=2.75;return x<1/d?n*x*x:x<2/d?n*(x-=1.5/d)*x+.75:x<2.5/d?n*(x-=2.25/d)*x+.9375:n*(x-=2.625/d)*x+.984375}};
-const PUSH=.034,DRIFT=4,MAX_ORBIT=18; // push-in %/s and sideways arc deg/s while "holding"
+const PUSH=.052,DRIFT=9,MAX_ORBIT=28; // push-in %/s and sideways arc deg/s while "holding"
 // default travel time: most of the gap to the next shot, so the camera arrives just before it leaves again
-function moveOf(k){if(k.move!==undefined)return k.move;const i=V.camera.indexOf(k),n=V.camera[i+1];return clamp(((n?n.at:k.at+3)-k.at)*.8,.7,2.8)}
+function moveOf(k){if(k.move!==undefined)return k.move;const i=V.camera.indexOf(k),n=V.camera[i+1];return clamp(((n?n.at:k.at+3)-k.at)*.96,.6,2.6)}
 const lerp=(a,b,p)=>a.map((v,i)=>v+(b[i]-v)*p),num=(a,b,p)=>a+(b-a)*p;
-let V,R,scene,cam,sun,hemi,qs,qc,pm,main,actors=[],effects=[],cams=[],insets=new Map();
+let world,V,R,scene,cam,sun,hemi,qs,qc,pm,main,actors=[],effects=[],cams=[],insets=new Map();
 const ov=document.getElementById('ov'),vig=document.getElementById('vig');
 const normalMat=new THREE.MeshNormalMaterial();
 
@@ -28,11 +28,11 @@ window.__init=async video=>{
     registerAssetModule(await import(fname.startsWith('http')||fname.startsWith('/')?fname:`./assets/${fname}`),spec.as||null);
   }
   const setFn=sets[V.set||'yard'];if(!setFn)throw new Error('unknown set '+(V.set||'yard'));
-  setFn(scene,V.setOptions||{});
+  world=setFn(scene,V.setOptions||{});
   for(const a of V.actors||[]){if(!props[a.type])throw new Error('unknown type '+a.type);const g=props[a.type](a);scene.add(g);
     const nodes=[];g.traverse(o=>{if(o!==g)nodes.push(o)});actors.push({a,g,nodes,keys:[...(a.keys||[])].sort((x,y)=>x.at-y.at)});
     const x=actors[actors.length-1],box=new THREE.Box3();g.position.set(0,0,0);g.rotation.y=0;g.updateMatrixWorld(true);box.setFromObject(g);
-    const sz=box.getSize(new THREE.Vector3()),sc=a.scale||1;x.grip={half:Math.min(.3,sz.x/2/sc),y:sz.y*.35/sc,...(a.grip||{})}} // where hands hold this object
+    const sz=box.getSize(new THREE.Vector3()),sc=a.scale||1;x.half=Math.max(.22,Math.min(1.4,Math.max(sz.x,sz.z)/2/sc));x.grip={half:Math.min(.3,sz.x/2/sc),y:sz.y*.35/sc,...(a.grip||{})}} // where hands hold this object
   for(const s of V.fx||[]){if(s.type==='shake')continue;if(!FX[s.type])throw new Error('unknown fx '+s.type+'; known: '+Object.keys(FX).join(', '));const e=FX[s.type](s,kit);e.obj.visible=false;scene.add(e.obj);effects.push({s,...e})}
   const FPS=60,T=Math.ceil((V.duration||40)*FPS)+3;
   for(const x of actors){x.cum=new Float32Array(T);let pv=actorState(x,0).pos,d=0;for(let i=1;i<T;i++){const p=actorState(x,i/FPS).pos;d+=Math.hypot(p[0]-pv[0],p[2]-pv[2]);x.cum[i]=d;pv=p}}
@@ -66,6 +66,7 @@ window.__init=async video=>{
 function actorState(x,t){
   const{a,keys}=x;
   let pos=a.pos||[0,0,0],rot=a.rot||0,scale=a.scale||1,anim=a.anim||'idle',prev=anim,animAt=-9,face=a.face||'neutral',show=!a.hidden,pop=null,xray=a.xray??1,land=-9,jy=0,tint=null,hold=null,place=null;
+  const state={...(a.state||{})};let hands=null,handsAt=-9,lastHands=null;
   for(const k of keys){
     if(t<k.at)break;const dur=k.dur||.6,u=clamp((t-k.at)/dur),p=(EASE[k.ease]||EASE.sine)(u);
     if(k.jump&&k.to&&u<.16)land=k.at-.11+u*dur*.2; // crouch before take-off
@@ -74,6 +75,8 @@ function actorState(x,t){
     if(k.anim&&k.anim!==anim){prev=anim;anim=k.anim;animAt=k.at}
     if(k.face)face=k.face;if(k.show!==undefined){show=k.show;pop=k.show?k.at:null}
     if(k.tint&&t<k.at+dur)tint={color:k.tint,k:Math.sin(Math.PI*u)};
+    if(k.hands!==undefined){if(hands)lastHands=hands;hands=k.hands;handsAt=k.at}
+    if(k.state)for(const n in k.state)state[n]=num(state[n]||0,k.state[n],u);
     if(k.hold){if(place)pos=place.place;hold=k;place=null}
     if(k.place)place=k;
   }
@@ -85,7 +88,7 @@ function actorState(x,t){
   if(pop!==null)scale*=Math.max(.001,back(clamp((t-pop)/.3)));
   // squash & stretch: stretched in the air, squashed for a moment on landing
   let sx=1,sy=1;if(jy>0){sy=1+Math.min(.12,jy*.12);sx=1-(sy-1)*.5}else{const q=(t-land)/.22;if(q>=0&&q<1){const s=Math.sin(Math.PI*q)*(1-q);sy=1-.28*s;sx=1+.18*s}}
-  return{pos:[pos[0],pos[1]+jy,pos[2]],rot,scale,sx,sy,anim,prev,animAt,face,show,xray,tint,grip};
+  return{pos:[pos[0],pos[1]+jy,pos[2]],rot,scale,sx,sy,anim,prev,animAt,face,show,xray,tint,grip,state,hands,handsAt,lastHands};
 }
 // Object held by a character: hands reach (REACH s), lift to the carry point, follow the holder, then `place` it.
 // Returns the object's position and where the holder's hands must be.
@@ -113,13 +116,24 @@ function shot(k,t){
   if(k.follow){const x=actorBy(k.follow);if(!x)throw new Error('camera follow: no actor '+k.follow);const a=actorState(x,t).pos;pos=[a[0]+pos[0],a[1]+pos[1],a[2]+pos[2]];look=[a[0]+look[0],a[1]+look[1],a[2]+look[2]]}
   const orbit=k.orbit??(k.move===0?0:(V.camera.indexOf(k)%2?-DRIFT:DRIFT));
   if(orbit){const th=clamp(orbit*Math.max(0,t-k.at),-MAX_ORBIT,MAX_ORBIT)*Math.PI/180,dx=pos[0]-look[0],dz=pos[2]-look[2];pos=[look[0]+dx*Math.cos(th)+dz*Math.sin(th),pos[1],look[2]-dx*Math.sin(th)+dz*Math.cos(th)]}
-  const push=Math.max(-.12,Math.min(.12,age*(k.push??PUSH)));
-  return{pos:lerp(pos,look,push),look,fov:k.fov||38,blur:k.blur||0};
+  const push=Math.max(-.12,Math.min(.12,age*(k.push??PUSH)));pos=lerp(pos,look,push);
+  if(k.fit){[pos,look]=fit(k,t,pos,look)}
+  return{pos,look,fov:k.fov||38,blur:k.blur||0,keep:k.keep===false?0:1}; // keep:false = detail shot, no hero framing
+}
+// `fit: [actorIds]`: pan and pull back just enough that everything listed is inside the frame width
+function fit(k,t,pos,look){
+  let dx=look[0]-pos[0],dz=look[2]-pos[2];const n=Math.hypot(dx,dz)||1,rx=-dz/n,rz=dx/n;let lo=1e9,hi=-1e9;
+  for(const id of k.fit){const x=actorBy(id);if(!x)throw new Error('camera fit: no actor '+id);const s=actorState(x,t);if(!s.show)continue;
+    const u=(s.pos[0]-look[0])*rx+(s.pos[2]-look[2])*rz,h=x.half*s.scale;lo=Math.min(lo,u-h);hi=Math.max(hi,u+h)}
+  if(lo>hi)return[pos,look];
+  const mid=(lo+hi)/2,need=(hi-lo)/2*(k.margin??1.08)/(Math.tan((k.fov||38)*Math.PI/360)*W/H),dist=Math.hypot(pos[0]-look[0],pos[1]-look[1],pos[2]-look[2]),grow=Math.max(1,need/dist);
+  const l=[look[0]+rx*mid,look[1],look[2]+rz*mid];
+  return[[l[0]+(pos[0]-look[0])*grow,l[1]+(pos[1]-look[1])*grow,l[2]+(pos[2]-look[2])*grow],l];
 }
 function camEval(i,t){
   const{k,from}=cams[i];const to=shot(k,t);if(!from)return to;
   const m=moveOf(k),p=m?(EASE[k.ease]||EASE.sine)(clamp((t-k.at)/m)):1;
-  return{pos:lerp(from.pos,to.pos,p),look:lerp(from.look,to.look,p),fov:num(from.fov,to.fov,p),blur:num(from.blur,to.blur,p)};
+  return{pos:lerp(from.pos,to.pos,p),look:lerp(from.look,to.look,p),fov:num(from.fov,to.fov,p),blur:num(from.blur,to.blur,p),keep:num(from.keep,to.keep,p)};
 }
 const camAt=t=>{let i=0;while(i+1<cams.length&&cams[i+1].k.at<=t)i++;return camEval(i,t)};
 
@@ -221,17 +235,26 @@ function inset(o,t){ // rounded picture-in-picture card showing another viewpoin
 
 window.__seek=t=>{
   const grips=new Map();
-  for(const x of actors){const s=actorState(x,t),g=x.g;g.visible=s.show;g.position.set(...s.pos);g.rotation.y=s.rot;g.scale.set(s.scale*s.sx,s.scale*s.sy,s.scale*s.sx);poseActor(x,s,t);paint(x,s.xray,s.tint);
+  for(const x of actors){const s=actorState(x,t),g=x.g;g.visible=s.show;g.position.set(...s.pos);g.rotation.y=s.rot;g.scale.set(s.scale*s.sx,s.scale*s.sy,s.scale*s.sx);g.userData.state?.(s.state,t);poseActor(x,s,t);paint(x,s.xray,s.tint);
     if(s.grip){const q=grips.get(s.grip.who)||{targets:[null,null],weights:[0,0]};s.grip.targets.forEach((p,i)=>{if(p&&s.grip.w>q.weights[i]){q.targets[i]=p;q.weights[i]=s.grip.w}});grips.set(s.grip.who,q)}}
+  // `hands: [x,y,z]` (world point) on a person key: both hands go there; `hands: null` lets go
+  for(const x of actors){const s=actorState(x,t),pt=s.hands||s.lastHands;if(!pt||!x.g.userData.grip)continue;
+    const k=EASE.sine(clamp((t-s.handsAt)/.3)),w=s.hands?k:1-k;if(w<=0)continue;
+    const c=Math.cos(s.rot),n=Math.sin(s.rot),q=grips.get(x)||{targets:[null,null],weights:[0,0]};
+    [-1,1].forEach((d,i)=>{q.targets[i]=new THREE.Vector3(pt[0]+d*.11*c,pt[1],pt[2]-d*.11*n);q.weights[i]=w});grips.set(x,q)}
   for(const[h,q]of grips){if(!h.g.userData.grip)throw new Error('hold: actor '+h.a.id+' has no hands');h.g.userData.grip(q.targets,q.weights)}
+  world?.userData?.tick?.(t);
   const c=camAt(t);cam.position.set(c.pos[0]+Math.sin(t*.8)*.008,c.pos[1]+Math.sin(t*1.1+1)*.007,c.pos[2]);cam.fov=c.fov;cam.updateProjectionMatrix();cam.lookAt(...c.look);
   for(const s of V.fx||[])if(s.type==='shake'&&t>=s.at&&t<s.at+(s.dur||.5)){const k=(s.amp||.09)*(1-(t-s.at)/(s.dur||.5));cam.position.x+=Math.sin(t*71)*k;cam.position.y+=Math.sin(t*89+2)*k;cam.rotation.z+=Math.sin(t*57)*k*.12}
   cam.updateMatrixWorld();
   // keep the hero whole: if they are half out of frame, turn toward them (fades out for deliberate detail shots)
   const hero=V.hero&&actorBy(V.hero);if(hero&&hero.g.visible){
     const x=new THREE.Vector3(hero.g.position.x,hero.g.position.y+1.1*hero.g.scale.y,hero.g.position.z).project(cam);
-    const over=Math.abs(x.x)-.56,w=clamp((1.75-Math.abs(x.x))/.45);
+    const over=Math.abs(x.x)-.64,w=clamp((1.75-Math.abs(x.x))/.45)*c.keep;
     if(x.z<1&&over>0&&w>0){const half=Math.tan(cam.fov*Math.PI/360)*cam.aspect;cam.rotateOnWorldAxis(new THREE.Vector3(0,1,0),-Math.sign(x.x)*Math.atan(over*half)*w);cam.updateMatrixWorld()}}
+  if(hero&&hero.g.visible&&actorState(hero,t).anim!=='lie'){ // head above the frame: tilt up, unless it is a deliberate low detail shot
+    const h=new THREE.Vector3(hero.g.position.x,hero.g.position.y+1.82*hero.g.scale.y,hero.g.position.z).project(cam),over=h.y-.8,w=clamp((2.0-h.y)/.45)*clamp((1.3-Math.abs(h.x))/.3)*c.keep;
+    if(h.z<1&&over>0&&w>0){cam.rotateX(Math.atan(over*Math.tan(cam.fov*Math.PI/360))*w);cam.updateMatrixWorld()}}
   for(const e of effects){const tau=t-e.s.at,on=tau>=0&&tau<(e.s.dur??1e9);e.obj.visible=on;if(on){e.obj.position.copy(anchor(e.s,t));e.update(tau,t,cam)}}
   const night=(V.night||[]).reduce((m,[a,b,k=1])=>Math.max(m,k*clamp((t-a)/.4)*clamp((b-t)/.4)),0);
   vig.style.opacity=night;hemi.intensity=1.38-night*.55;sun.intensity=2.15-night*1.35;

@@ -1,0 +1,3722 @@
+{
+ "script": "Ambil sebuah drum baja, cat hitam, dan jadilah pemanggang. Masalahnya, drum itu masih tertutup, jadi steik yang kamu lempar cuma memantul. Maka kamu membelahnya memanjang seperti kaleng sarden. Itulah tutupnya. Tapi setiap diangkat, tutup itu harus terus dipegang. Dan lama-lama jatuh ke rumput. Kamu pun memasang dua pelat lipat kecil di belakang. Itulah engselnya. Begitu arang panas dituang, rumputmu ikut terbakar, jadi kamu mengelas empat pipa baja di bawah drum. Itulah kakinya. Lima menit kemudian, logamnya panas membara dan jarimu melepuh saat membuka tutup. Kamu memasang sepotong kayu yang tetap adem. Itulah pegangannya. Lalu arang di dasar mati tercekik abunya sendiri. Kamu mengangkat arang dengan jeruji, melubangi dasar drum, dan menggantung kaleng logam di bawahnya. Itulah penampung abu. Saat tutup dirapatkan, api tetap mati karena arang butuh udara. Kamu membuat lubang di bawah dan di atas, masing-masing dengan cakram berlubang yang bisa diputar. Itulah ventilasinya. Steik yang menempel di bara jadi gosong dan penuh abu. Kamu mengelas penyangga di bagian dalam dan menaruh batang-batang baja di atasnya. Itulah jeruji pemanggangnya. Sekarang pemanggangmu begitu berat sampai butuh tiga teman untuk menggesernya ke tempat teduh. Kamu memasang poros pada dua kaki, lalu menambahkan sepasang roda. Itulah rodanya. Setiap mengangkat daging, kamu kerepotan memegang piring, jadi kamu memasang beberapa papan di depan. Itulah raknya. Terakhir, saat memanggang iga dengan tutup rapat, kamu tak bisa melihat apa-apa. Hasilnya kadang kering, kadang masih mentah. Maka kamu mengebor tutupnya dan memasang pengukur suhu. Di dalamnya, panas memutar kumparan logam yang menggerakkan jarum. Terlalu panas, tutup ventilasi bawah. Terlalu dingin, buka. Itulah termometernya. Peringatan, jangan pernah memakai drum galvanis atau drum bekas bahan kimia.",
+ "words": [
+  {
+   "w": "Ambil",
+   "s": 0.3,
+   "e": 0.52
+  },
+  {
+   "w": "sebuah",
+   "s": 0.52,
+   "e": 0.84
+  },
+  {
+   "w": "drum",
+   "s": 0.84,
+   "e": 1.06
+  },
+  {
+   "w": "baja,",
+   "s": 1.06,
+   "e": 1.36
+  },
+  {
+   "w": "cat",
+   "s": 1.42,
+   "e": 1.5
+  },
+  {
+   "w": "hitam,",
+   "s": 1.56,
+   "e": 1.86
+  },
+  {
+   "w": "dan",
+   "s": 1.9,
+   "e": 2.12
+  },
+  {
+   "w": "jadilah",
+   "s": 2.12,
+   "e": 2.46
+  },
+  {
+   "w": "pemanggang.",
+   "s": 2.46,
+   "e": 2.94
+  },
+  {
+   "w": "Masalahnya,",
+   "s": 3.08,
+   "e": 3.66
+  },
+  {
+   "w": "drum",
+   "s": 3.7,
+   "e": 3.88
+  },
+  {
+   "w": "itu",
+   "s": 3.88,
+   "e": 4.12
+  },
+  {
+   "w": "masih",
+   "s": 4.12,
+   "e": 4.36
+  },
+  {
+   "w": "tertutup,",
+   "s": 4.36,
+   "e": 4.72
+  },
+  {
+   "w": "jadi",
+   "s": 4.82,
+   "e": 5.02
+  },
+  {
+   "w": "steik",
+   "s": 5.02,
+   "e": 5.32
+  },
+  {
+   "w": "yang",
+   "s": 5.32,
+   "e": 5.42
+  },
+  {
+   "w": "kamu",
+   "s": 5.42,
+   "e": 5.62
+  },
+  {
+   "w": "lempar",
+   "s": 5.62,
+   "e": 5.98
+  },
+  {
+   "w": "cuma",
+   "s": 5.98,
+   "e": 6.28
+  },
+  {
+   "w": "memantul.",
+   "s": 6.28,
+   "e": 6.62
+  },
+  {
+   "w": "Maka",
+   "s": 6.78,
+   "e": 7.1
+  },
+  {
+   "w": "kamu",
+   "s": 7.1,
+   "e": 7.32
+  },
+  {
+   "w": "membelahnya",
+   "s": 7.32,
+   "e": 7.68
+  },
+  {
+   "w": "memanjang",
+   "s": 7.68,
+   "e": 7.96
+  },
+  {
+   "w": "seperti",
+   "s": 7.96,
+   "e": 8.28
+  },
+  {
+   "w": "kaleng",
+   "s": 8.28,
+   "e": 8.56
+  },
+  {
+   "w": "sarden.",
+   "s": 8.56,
+   "e": 9.06
+  },
+  {
+   "w": "Itulah",
+   "s": 9.14,
+   "e": 9.46
+  },
+  {
+   "w": "tutupnya.",
+   "s": 9.46,
+   "e": 9.86
+  },
+  {
+   "w": "Tapi",
+   "s": 10.24,
+   "e": 10.46
+  },
+  {
+   "w": "setiap",
+   "s": 10.46,
+   "e": 10.72
+  },
+  {
+   "w": "diangkat,",
+   "s": 10.72,
+   "e": 11.12
+  },
+  {
+   "w": "tutup",
+   "s": 11.28,
+   "e": 11.56
+  },
+  {
+   "w": "itu",
+   "s": 11.56,
+   "e": 11.78
+  },
+  {
+   "w": "harus",
+   "s": 11.78,
+   "e": 12.14
+  },
+  {
+   "w": "terus",
+   "s": 12.14,
+   "e": 12.36
+  },
+  {
+   "w": "dipegang.",
+   "s": 12.36,
+   "e": 12.8
+  },
+  {
+   "w": "Dan",
+   "s": 12.96,
+   "e": 13.1
+  },
+  {
+   "w": "lama-lama",
+   "s": 13.1,
+   "e": 13.8
+  },
+  {
+   "w": "jatuh",
+   "s": 13.8,
+   "e": 14.14
+  },
+  {
+   "w": "ke",
+   "s": 14.18,
+   "e": 14.26
+  },
+  {
+   "w": "rumput.",
+   "s": 14.26,
+   "e": 14.56
+  },
+  {
+   "w": "Kamu",
+   "s": 14.86,
+   "e": 15.06
+  },
+  {
+   "w": "pun",
+   "s": 15.06,
+   "e": 15.24
+  },
+  {
+   "w": "memasang",
+   "s": 15.24,
+   "e": 15.86
+  },
+  {
+   "w": "dua",
+   "s": 15.86,
+   "e": 16.04
+  },
+  {
+   "w": "pelat",
+   "s": 16.08,
+   "e": 16.28
+  },
+  {
+   "w": "lipat",
+   "s": 16.28,
+   "e": 16.48
+  },
+  {
+   "w": "kecil",
+   "s": 16.56,
+   "e": 16.8
+  },
+  {
+   "w": "di",
+   "s": 16.8,
+   "e": 16.88
+  },
+  {
+   "w": "belakang.",
+   "s": 16.88,
+   "e": 17.34
+  },
+  {
+   "w": "Itulah",
+   "s": 17.56,
+   "e": 17.94
+  },
+  {
+   "w": "engselnya.",
+   "s": 17.94,
+   "e": 18.5
+  },
+  {
+   "w": "Begitu",
+   "s": 18.9,
+   "e": 19.22
+  },
+  {
+   "w": "arang",
+   "s": 19.22,
+   "e": 19.44
+  },
+  {
+   "w": "panas",
+   "s": 19.44,
+   "e": 19.74
+  },
+  {
+   "w": "dituang,",
+   "s": 19.74,
+   "e": 20.28
+  },
+  {
+   "w": "rumputmu",
+   "s": 20.4,
+   "e": 20.92
+  },
+  {
+   "w": "ikut",
+   "s": 20.92,
+   "e": 21.16
+  },
+  {
+   "w": "terbakar,",
+   "s": 21.16,
+   "e": 21.68
+  },
+  {
+   "w": "jadi",
+   "s": 21.84,
+   "e": 22.0
+  },
+  {
+   "w": "kamu",
+   "s": 22.0,
+   "e": 22.1
+  },
+  {
+   "w": "mengelas",
+   "s": 22.1,
+   "e": 22.54
+  },
+  {
+   "w": "empat",
+   "s": 22.54,
+   "e": 22.86
+  },
+  {
+   "w": "pipa",
+   "s": 23.0,
+   "e": 23.22
+  },
+  {
+   "w": "baja",
+   "s": 23.22,
+   "e": 23.58
+  },
+  {
+   "w": "di",
+   "s": 23.58,
+   "e": 23.7
+  },
+  {
+   "w": "bawah",
+   "s": 23.7,
+   "e": 24.0
+  },
+  {
+   "w": "drum.",
+   "s": 24.0,
+   "e": 24.34
+  },
+  {
+   "w": "Itulah",
+   "s": 24.5,
+   "e": 24.84
+  },
+  {
+   "w": "kakinya.",
+   "s": 24.84,
+   "e": 25.26
+  },
+  {
+   "w": "Lima",
+   "s": 25.62,
+   "e": 25.86
+  },
+  {
+   "w": "menit",
+   "s": 25.86,
+   "e": 26.04
+  },
+  {
+   "w": "kemudian,",
+   "s": 26.12,
+   "e": 26.66
+  },
+  {
+   "w": "logamnya",
+   "s": 26.8,
+   "e": 27.24
+  },
+  {
+   "w": "panas",
+   "s": 27.24,
+   "e": 27.7
+  },
+  {
+   "w": "membara",
+   "s": 27.7,
+   "e": 28.04
+  },
+  {
+   "w": "dan",
+   "s": 28.04,
+   "e": 28.24
+  },
+  {
+   "w": "jarimu",
+   "s": 28.24,
+   "e": 28.6
+  },
+  {
+   "w": "melepuh",
+   "s": 28.6,
+   "e": 28.98
+  },
+  {
+   "w": "saat",
+   "s": 28.98,
+   "e": 29.26
+  },
+  {
+   "w": "membuka",
+   "s": 29.26,
+   "e": 29.64
+  },
+  {
+   "w": "tutup.",
+   "s": 29.7,
+   "e": 29.92
+  },
+  {
+   "w": "Kamu",
+   "s": 30.14,
+   "e": 30.54
+  },
+  {
+   "w": "memasang",
+   "s": 30.54,
+   "e": 30.9
+  },
+  {
+   "w": "sepotong",
+   "s": 30.9,
+   "e": 31.38
+  },
+  {
+   "w": "kayu",
+   "s": 31.38,
+   "e": 31.64
+  },
+  {
+   "w": "yang",
+   "s": 31.64,
+   "e": 31.8
+  },
+  {
+   "w": "tetap",
+   "s": 31.8,
+   "e": 32.2
+  },
+  {
+   "w": "adem.",
+   "s": 32.2,
+   "e": 32.56
+  },
+  {
+   "w": "Itulah",
+   "s": 32.8,
+   "e": 33.14
+  },
+  {
+   "w": "pegangannya.",
+   "s": 33.24,
+   "e": 33.74
+  },
+  {
+   "w": "Lalu",
+   "s": 34.12,
+   "e": 34.42
+  },
+  {
+   "w": "arang",
+   "s": 34.42,
+   "e": 34.78
+  },
+  {
+   "w": "di",
+   "s": 34.78,
+   "e": 34.88
+  },
+  {
+   "w": "dasar",
+   "s": 34.88,
+   "e": 35.16
+  },
+  {
+   "w": "mati",
+   "s": 35.16,
+   "e": 35.5
+  },
+  {
+   "w": "tercekik",
+   "s": 35.5,
+   "e": 36.0
+  },
+  {
+   "w": "abunya",
+   "s": 36.0,
+   "e": 36.3
+  },
+  {
+   "w": "sendiri.",
+   "s": 36.3,
+   "e": 36.78
+  },
+  {
+   "w": "Kamu",
+   "s": 37.02,
+   "e": 37.34
+  },
+  {
+   "w": "mengangkat",
+   "s": 37.34,
+   "e": 37.72
+  },
+  {
+   "w": "arang",
+   "s": 37.72,
+   "e": 38.08
+  },
+  {
+   "w": "dengan",
+   "s": 38.08,
+   "e": 38.2
+  },
+  {
+   "w": "jeruji,",
+   "s": 38.2,
+   "e": 38.68
+  },
+  {
+   "w": "melubangi",
+   "s": 38.9,
+   "e": 39.3
+  },
+  {
+   "w": "dasar",
+   "s": 39.3,
+   "e": 39.6
+  },
+  {
+   "w": "drum,",
+   "s": 39.6,
+   "e": 39.92
+  },
+  {
+   "w": "dan",
+   "s": 40.12,
+   "e": 40.26
+  },
+  {
+   "w": "menggantung",
+   "s": 40.26,
+   "e": 40.72
+  },
+  {
+   "w": "kaleng",
+   "s": 40.78,
+   "e": 41.12
+  },
+  {
+   "w": "logam",
+   "s": 41.12,
+   "e": 41.52
+  },
+  {
+   "w": "di",
+   "s": 41.52,
+   "e": 41.68
+  },
+  {
+   "w": "bawahnya.",
+   "s": 41.68,
+   "e": 42.16
+  },
+  {
+   "w": "Itulah",
+   "s": 42.44,
+   "e": 42.8
+  },
+  {
+   "w": "penampung",
+   "s": 42.84,
+   "e": 43.28
+  },
+  {
+   "w": "abu.",
+   "s": 43.28,
+   "e": 43.54
+  },
+  {
+   "w": "Saat",
+   "s": 43.92,
+   "e": 44.34
+  },
+  {
+   "w": "tutup",
+   "s": 44.34,
+   "e": 44.62
+  },
+  {
+   "w": "dirapatkan,",
+   "s": 44.62,
+   "e": 45.26
+  },
+  {
+   "w": "api",
+   "s": 45.48,
+   "e": 45.7
+  },
+  {
+   "w": "tetap",
+   "s": 45.7,
+   "e": 46.02
+  },
+  {
+   "w": "mati",
+   "s": 46.02,
+   "e": 46.3
+  },
+  {
+   "w": "karena",
+   "s": 46.36,
+   "e": 46.5
+  },
+  {
+   "w": "arang",
+   "s": 46.5,
+   "e": 46.86
+  },
+  {
+   "w": "butuh",
+   "s": 46.86,
+   "e": 47.08
+  },
+  {
+   "w": "udara.",
+   "s": 47.08,
+   "e": 47.44
+  },
+  {
+   "w": "Kamu",
+   "s": 47.84,
+   "e": 48.1
+  },
+  {
+   "w": "membuat",
+   "s": 48.1,
+   "e": 48.5
+  },
+  {
+   "w": "lubang",
+   "s": 48.5,
+   "e": 48.84
+  },
+  {
+   "w": "di",
+   "s": 48.84,
+   "e": 48.96
+  },
+  {
+   "w": "bawah",
+   "s": 48.96,
+   "e": 49.2
+  },
+  {
+   "w": "dan",
+   "s": 49.2,
+   "e": 49.38
+  },
+  {
+   "w": "di",
+   "s": 49.38,
+   "e": 49.5
+  },
+  {
+   "w": "atas,",
+   "s": 49.5,
+   "e": 49.94
+  },
+  {
+   "w": "masing-masing",
+   "s": 50.14,
+   "e": 50.66
+  },
+  {
+   "w": "dengan",
+   "s": 50.66,
+   "e": 50.92
+  },
+  {
+   "w": "cakram",
+   "s": 50.92,
+   "e": 51.32
+  },
+  {
+   "w": "berlubang",
+   "s": 51.32,
+   "e": 51.66
+  },
+  {
+   "w": "yang",
+   "s": 51.66,
+   "e": 51.82
+  },
+  {
+   "w": "bisa",
+   "s": 51.82,
+   "e": 51.98
+  },
+  {
+   "w": "diputar.",
+   "s": 51.98,
+   "e": 52.42
+  },
+  {
+   "w": "Itulah",
+   "s": 52.84,
+   "e": 53.24
+  },
+  {
+   "w": "ventilasinya.",
+   "s": 53.32,
+   "e": 54.02
+  },
+  {
+   "w": "Steik",
+   "s": 54.4,
+   "e": 54.9
+  },
+  {
+   "w": "yang",
+   "s": 54.9,
+   "e": 55.08
+  },
+  {
+   "w": "menempel",
+   "s": 55.08,
+   "e": 55.52
+  },
+  {
+   "w": "di",
+   "s": 55.52,
+   "e": 55.66
+  },
+  {
+   "w": "bara",
+   "s": 55.66,
+   "e": 55.72
+  },
+  {
+   "w": "jadi",
+   "s": 55.72,
+   "e": 56.14
+  },
+  {
+   "w": "gosong",
+   "s": 56.14,
+   "e": 56.52
+  },
+  {
+   "w": "dan",
+   "s": 56.52,
+   "e": 56.58
+  },
+  {
+   "w": "penuh",
+   "s": 56.58,
+   "e": 56.96
+  },
+  {
+   "w": "abu.",
+   "s": 56.96,
+   "e": 57.28
+  },
+  {
+   "w": "Kamu",
+   "s": 57.58,
+   "e": 57.9
+  },
+  {
+   "w": "mengelas",
+   "s": 57.9,
+   "e": 58.18
+  },
+  {
+   "w": "penyangga",
+   "s": 58.24,
+   "e": 58.66
+  },
+  {
+   "w": "di",
+   "s": 58.66,
+   "e": 58.78
+  },
+  {
+   "w": "bagian",
+   "s": 58.78,
+   "e": 59.12
+  },
+  {
+   "w": "dalam",
+   "s": 59.12,
+   "e": 59.54
+  },
+  {
+   "w": "dan",
+   "s": 59.64,
+   "e": 59.8
+  },
+  {
+   "w": "menaruh",
+   "s": 59.8,
+   "e": 60.24
+  },
+  {
+   "w": "batang-batang",
+   "s": 60.24,
+   "e": 60.74
+  },
+  {
+   "w": "baja",
+   "s": 60.74,
+   "e": 61.08
+  },
+  {
+   "w": "di",
+   "s": 61.08,
+   "e": 61.2
+  },
+  {
+   "w": "atasnya.",
+   "s": 61.2,
+   "e": 61.68
+  },
+  {
+   "w": "Itulah",
+   "s": 61.84,
+   "e": 62.38
+  },
+  {
+   "w": "jeruji",
+   "s": 62.38,
+   "e": 62.78
+  },
+  {
+   "w": "pemanggangnya.",
+   "s": 62.82,
+   "e": 63.48
+  },
+  {
+   "w": "Sekarang",
+   "s": 63.84,
+   "e": 64.28
+  },
+  {
+   "w": "pemanggangmu",
+   "s": 64.28,
+   "e": 64.94
+  },
+  {
+   "w": "begitu",
+   "s": 64.94,
+   "e": 65.32
+  },
+  {
+   "w": "berat",
+   "s": 65.32,
+   "e": 65.62
+  },
+  {
+   "w": "sampai",
+   "s": 65.62,
+   "e": 65.96
+  },
+  {
+   "w": "butuh",
+   "s": 65.96,
+   "e": 66.3
+  },
+  {
+   "w": "tiga",
+   "s": 66.3,
+   "e": 66.5
+  },
+  {
+   "w": "teman",
+   "s": 66.56,
+   "e": 66.96
+  },
+  {
+   "w": "untuk",
+   "s": 66.96,
+   "e": 67.24
+  },
+  {
+   "w": "menggesernya",
+   "s": 67.24,
+   "e": 67.82
+  },
+  {
+   "w": "ke",
+   "s": 67.82,
+   "e": 67.88
+  },
+  {
+   "w": "tempat",
+   "s": 67.88,
+   "e": 68.14
+  },
+  {
+   "w": "teduh.",
+   "s": 68.2,
+   "e": 68.48
+  },
+  {
+   "w": "Kamu",
+   "s": 68.86,
+   "e": 69.18
+  },
+  {
+   "w": "memasang",
+   "s": 69.18,
+   "e": 69.68
+  },
+  {
+   "w": "poros",
+   "s": 69.68,
+   "e": 69.98
+  },
+  {
+   "w": "pada",
+   "s": 70.04,
+   "e": 70.22
+  },
+  {
+   "w": "dua",
+   "s": 70.22,
+   "e": 70.4
+  },
+  {
+   "w": "kaki,",
+   "s": 70.4,
+   "e": 70.82
+  },
+  {
+   "w": "lalu",
+   "s": 70.96,
+   "e": 71.2
+  },
+  {
+   "w": "menambahkan",
+   "s": 71.2,
+   "e": 71.76
+  },
+  {
+   "w": "sepasang",
+   "s": 71.76,
+   "e": 72.18
+  },
+  {
+   "w": "roda.",
+   "s": 72.18,
+   "e": 72.54
+  },
+  {
+   "w": "Itulah",
+   "s": 72.78,
+   "e": 73.2
+  },
+  {
+   "w": "rodanya.",
+   "s": 73.2,
+   "e": 73.7
+  },
+  {
+   "w": "Setiap",
+   "s": 74.08,
+   "e": 74.32
+  },
+  {
+   "w": "mengangkat",
+   "s": 74.32,
+   "e": 74.62
+  },
+  {
+   "w": "daging,",
+   "s": 74.62,
+   "e": 75.1
+  },
+  {
+   "w": "kamu",
+   "s": 75.2,
+   "e": 75.42
+  },
+  {
+   "w": "kerepotan",
+   "s": 75.48,
+   "e": 76.18
+  },
+  {
+   "w": "memegang",
+   "s": 76.18,
+   "e": 76.56
+  },
+  {
+   "w": "piring,",
+   "s": 76.56,
+   "e": 76.92
+  },
+  {
+   "w": "jadi",
+   "s": 77.12,
+   "e": 77.3
+  },
+  {
+   "w": "kamu",
+   "s": 77.3,
+   "e": 77.54
+  },
+  {
+   "w": "memasang",
+   "s": 77.54,
+   "e": 78.14
+  },
+  {
+   "w": "beberapa",
+   "s": 78.14,
+   "e": 78.42
+  },
+  {
+   "w": "papan",
+   "s": 78.42,
+   "e": 78.62
+  },
+  {
+   "w": "di",
+   "s": 78.62,
+   "e": 78.7
+  },
+  {
+   "w": "depan.",
+   "s": 78.7,
+   "e": 79.06
+  },
+  {
+   "w": "Itulah",
+   "s": 79.36,
+   "e": 79.76
+  },
+  {
+   "w": "raknya.",
+   "s": 79.76,
+   "e": 80.2
+  },
+  {
+   "w": "Terakhir,",
+   "s": 80.56,
+   "e": 81.04
+  },
+  {
+   "w": "saat",
+   "s": 81.24,
+   "e": 81.52
+  },
+  {
+   "w": "memanggang",
+   "s": 81.52,
+   "e": 81.98
+  },
+  {
+   "w": "iga",
+   "s": 81.98,
+   "e": 82.22
+  },
+  {
+   "w": "dengan",
+   "s": 82.22,
+   "e": 82.44
+  },
+  {
+   "w": "tutup",
+   "s": 82.44,
+   "e": 82.68
+  },
+  {
+   "w": "rapat,",
+   "s": 82.68,
+   "e": 83.02
+  },
+  {
+   "w": "kamu",
+   "s": 83.34,
+   "e": 83.64
+  },
+  {
+   "w": "tak",
+   "s": 83.68,
+   "e": 83.82
+  },
+  {
+   "w": "bisa",
+   "s": 83.82,
+   "e": 84.04
+  },
+  {
+   "w": "melihat",
+   "s": 84.04,
+   "e": 84.3
+  },
+  {
+   "w": "apa-apa.",
+   "s": 84.3,
+   "e": 84.88
+  },
+  {
+   "w": "Hasilnya",
+   "s": 85.12,
+   "e": 85.66
+  },
+  {
+   "w": "kadang",
+   "s": 85.66,
+   "e": 85.88
+  },
+  {
+   "w": "kering,",
+   "s": 85.88,
+   "e": 86.18
+  },
+  {
+   "w": "kadang",
+   "s": 86.42,
+   "e": 86.8
+  },
+  {
+   "w": "masih",
+   "s": 86.8,
+   "e": 87.04
+  },
+  {
+   "w": "mentah.",
+   "s": 87.04,
+   "e": 87.36
+  },
+  {
+   "w": "Maka",
+   "s": 87.6,
+   "e": 87.8
+  },
+  {
+   "w": "kamu",
+   "s": 87.8,
+   "e": 87.92
+  },
+  {
+   "w": "mengebor",
+   "s": 87.92,
+   "e": 88.44
+  },
+  {
+   "w": "tutupnya",
+   "s": 88.44,
+   "e": 88.92
+  },
+  {
+   "w": "dan",
+   "s": 88.92,
+   "e": 89.18
+  },
+  {
+   "w": "memasang",
+   "s": 89.18,
+   "e": 89.68
+  },
+  {
+   "w": "pengukur",
+   "s": 89.68,
+   "e": 90.1
+  },
+  {
+   "w": "suhu.",
+   "s": 90.1,
+   "e": 90.48
+  },
+  {
+   "w": "Di",
+   "s": 90.82,
+   "e": 90.92
+  },
+  {
+   "w": "dalamnya,",
+   "s": 90.92,
+   "e": 91.46
+  },
+  {
+   "w": "panas",
+   "s": 91.68,
+   "e": 92.0
+  },
+  {
+   "w": "memutar",
+   "s": 92.0,
+   "e": 92.34
+  },
+  {
+   "w": "kumparan",
+   "s": 92.34,
+   "e": 92.66
+  },
+  {
+   "w": "logam",
+   "s": 92.66,
+   "e": 93.0
+  },
+  {
+   "w": "yang",
+   "s": 93.0,
+   "e": 93.22
+  },
+  {
+   "w": "menggerakkan",
+   "s": 93.22,
+   "e": 93.66
+  },
+  {
+   "w": "jarum.",
+   "s": 93.66,
+   "e": 94.02
+  },
+  {
+   "w": "Terlalu",
+   "s": 94.34,
+   "e": 94.64
+  },
+  {
+   "w": "panas,",
+   "s": 94.68,
+   "e": 95.08
+  },
+  {
+   "w": "tutup",
+   "s": 95.18,
+   "e": 95.44
+  },
+  {
+   "w": "ventilasi",
+   "s": 95.44,
+   "e": 95.92
+  },
+  {
+   "w": "bawah.",
+   "s": 95.92,
+   "e": 96.22
+  },
+  {
+   "w": "Terlalu",
+   "s": 96.52,
+   "e": 96.84
+  },
+  {
+   "w": "dingin,",
+   "s": 96.84,
+   "e": 97.28
+  },
+  {
+   "w": "buka.",
+   "s": 97.42,
+   "e": 97.76
+  },
+  {
+   "w": "Itulah",
+   "s": 98.0,
+   "e": 98.44
+  },
+  {
+   "w": "termometernya.",
+   "s": 98.44,
+   "e": 99.08
+  },
+  {
+   "w": "Peringatan,",
+   "s": 99.48,
+   "e": 100.06
+  },
+  {
+   "w": "jangan",
+   "s": 100.26,
+   "e": 100.6
+  },
+  {
+   "w": "pernah",
+   "s": 100.6,
+   "e": 100.8
+  },
+  {
+   "w": "memakai",
+   "s": 100.8,
+   "e": 101.24
+  },
+  {
+   "w": "drum",
+   "s": 101.24,
+   "e": 101.46
+  },
+  {
+   "w": "galvanis",
+   "s": 101.46,
+   "e": 102.0
+  },
+  {
+   "w": "atau",
+   "s": 102.06,
+   "e": 102.34
+  },
+  {
+   "w": "drum",
+   "s": 102.34,
+   "e": 102.62
+  },
+  {
+   "w": "bekas",
+   "s": 102.62,
+   "e": 102.88
+  },
+  {
+   "w": "bahan",
+   "s": 102.88,
+   "e": 103.1
+  },
+  {
+   "w": "kimia.",
+   "s": 103.1,
+   "e": 103.46
+  }
+ ],
+ "voice": "id",
+ "assets": [
+  "world-grill-yard-v1.js",
+  "prop-drum-grill-v2.js",
+  "prop-steak-v1.js",
+  "prop-meat-plate-v1.js",
+  "prop-bad-drum-v1.js"
+ ],
+ "set": "world-grill-yard-v1",
+ "actors": [
+  {
+   "id": "grill",
+   "type": "prop-drum-grill-v2",
+   "pos": [
+    0,
+    2.6,
+    0
+   ],
+   "keys": [
+    {
+     "at": 0.05,
+     "to": [
+      0,
+      0,
+      0
+     ],
+     "ease": "bounce",
+     "dur": 0.8
+    },
+    {
+     "at": "Maka kamu",
+     "state": {
+      "cut": 1
+     },
+     "dur": 1.6
+    },
+    {
+     "at": "Itulah tutupnya",
+     "state": {
+      "lid": 0.62
+     },
+     "dur": 0.7
+    },
+    {
+     "at": "Tapi setiap",
+     "state": {
+      "lid": 1
+     },
+     "dur": 0.5
+    },
+    {
+     "at": "jatuh ke",
+     "state": {
+      "fall": 1
+     },
+     "dur": 0.55
+    },
+    {
+     "at": "Kamu pun",
+     "state": {
+      "fall": 0
+     },
+     "dur": 0.45
+    },
+    {
+     "at": "memasang dua",
+     "state": {
+      "hinge": 1
+     },
+     "dur": 0.9
+    },
+    {
+     "at": "Itulah engselnya",
+     "state": {
+      "lid": 1
+     },
+     "dur": 0.6
+    },
+    {
+     "at": "Begitu arang",
+     "state": {
+      "coal": 1
+     },
+     "dur": 1.0
+    },
+    {
+     "at": "dituang",
+     "state": {
+      "hot": 1
+     },
+     "dur": 0.3
+    },
+    {
+     "at": "empat pipa",
+     "state": {
+      "legs": 1
+     },
+     "dur": 1.3
+    },
+    {
+     "at": "Lima menit",
+     "state": {
+      "lid": 0
+     },
+     "dur": 0.5
+    },
+    {
+     "at": "Kamu memasang sepotong",
+     "state": {
+      "handle": 1
+     },
+     "dur": 0.7
+    },
+    {
+     "at": "Itulah pegangannya+0.5",
+     "state": {
+      "lid": 1
+     },
+     "dur": 0.8
+    },
+    {
+     "at": "Lalu arang",
+     "state": {
+      "hot": 0,
+      "ashfill": 1
+     },
+     "dur": 0.8
+    },
+    {
+     "at": "Kamu mengangkat",
+     "state": {
+      "lift": 1
+     },
+     "dur": 0.8
+    },
+    {
+     "at": "melubangi dasar",
+     "state": {
+      "ashfill": 0
+     },
+     "dur": 0.4
+    },
+    {
+     "at": "menggantung kaleng",
+     "state": {
+      "can": 1
+     },
+     "dur": 0.7
+    },
+    {
+     "at": "Saat tutup",
+     "state": {
+      "lid": 0
+     },
+     "dur": 0.6
+    },
+    {
+     "at": "Api tetap",
+     "state": {
+      "hot": 0
+     },
+     "dur": 0.5
+    },
+    {
+     "at": "Kamu membuat",
+     "state": {
+      "vents": 1
+     },
+     "dur": 0.8
+    },
+    {
+     "at": "yang bisa diputar",
+     "state": {
+      "vent": 1
+     },
+     "dur": 0.9
+    },
+    {
+     "at": "yang bisa diputar+0.2",
+     "state": {
+      "hot": 1
+     },
+     "dur": 0.5
+    },
+    {
+     "at": "Steik yang#2",
+     "state": {
+      "lid": 1,
+      "meat": 1
+     },
+     "dur": 0.6
+    },
+    {
+     "at": "gosong",
+     "state": {
+      "char": 1
+     },
+     "dur": 0.7
+    },
+    {
+     "at": "Kamu mengelas penyangga",
+     "state": {
+      "meat": 0
+     },
+     "dur": 0.4
+    },
+    {
+     "at": "menaruh batang-batang",
+     "state": {
+      "grate": 1
+     },
+     "dur": 1.1
+    },
+    {
+     "at": "Itulah jeruji",
+     "state": {
+      "char": 0
+     },
+     "dur": 0.3
+    },
+    {
+     "at": "Itulah jeruji+0.35",
+     "state": {
+      "meat": 1
+     },
+     "dur": 0.7
+    },
+    {
+     "at": "Sekarang pemanggangmu",
+     "state": {
+      "lid": 0
+     },
+     "dur": 0.6
+    },
+    {
+     "at": "menggesernya",
+     "to": [
+      4.9,
+      0,
+      -0.3
+     ],
+     "dur": 1.55,
+     "state": {
+      "roll": 0.0
+     }
+    },
+    {
+     "at": "menggesernya",
+     "state": {
+      "shake": 1
+     },
+     "dur": 1.55
+    },
+    {
+     "at": "menggesernya+1.55",
+     "state": {
+      "shake": 0
+     },
+     "dur": 0.05
+    },
+    {
+     "at": "Kamu memasang poros",
+     "state": {
+      "wheels": 1
+     },
+     "dur": 0.9
+    },
+    {
+     "at": "Itulah rodanya",
+     "to": [
+      4.45,
+      0,
+      -0.3
+     ],
+     "dur": 0.9,
+     "state": {
+      "roll": 0.6
+     }
+    },
+    {
+     "at": "papan di depan",
+     "state": {
+      "shelf": 1
+     },
+     "dur": 0.8
+    },
+    {
+     "at": "Terakhir,",
+     "state": {
+      "lid": 1,
+      "meat": 0,
+      "ribs": 1
+     },
+     "dur": 0.7
+    },
+    {
+     "at": "dengan tutup",
+     "state": {
+      "lid": 0
+     },
+     "dur": 0.6
+    },
+    {
+     "at": "pengukur suhu",
+     "state": {
+      "gauge": 1
+     },
+     "dur": 0.7
+    },
+    {
+     "at": "memutar kumparan",
+     "state": {
+      "temp": 0.62
+     },
+     "dur": 2.0
+    },
+    {
+     "at": "Terlalu panas,",
+     "state": {
+      "temp": 1
+     },
+     "dur": 0.6
+    },
+    {
+     "at": "tutup ventilasi",
+     "state": {
+      "vent": 0
+     },
+     "dur": 0.6
+    },
+    {
+     "at": "Terlalu dingin,",
+     "state": {
+      "temp": 0.12
+     },
+     "dur": 0.8
+    },
+    {
+     "at": "buka.",
+     "state": {
+      "vent": 1
+     },
+     "dur": 0.5
+    },
+    {
+     "at": "Itulah termometernya",
+     "state": {
+      "temp": 0.55
+     },
+     "dur": 0.8
+    }
+   ]
+  },
+  {
+   "id": "budi",
+   "type": "person",
+   "pos": [
+    1.02,
+    0,
+    0.35
+   ],
+   "rot": -0.8,
+   "shirt": "#3f7fc4",
+   "apron": "#d9482f",
+   "cap": "#d9482f",
+   "anim": "idle",
+   "face": "happy",
+   "keys": [
+    {
+     "at": "jadilah",
+     "anim": "handsHips",
+     "face": "happy"
+    },
+    {
+     "at": "Masalahnya,",
+     "anim": "confused",
+     "face": "sad"
+    },
+    {
+     "at": "steik yang",
+     "anim": "cheer",
+     "face": "happy",
+     "dur": 0.3
+    },
+    {
+     "at": "cuma memantul",
+     "anim": "confused",
+     "face": "shocked"
+    },
+    {
+     "at": "Maka kamu",
+     "anim": "saw",
+     "face": "neutral",
+     "to": [
+      0.95,
+      0,
+      0.34
+     ],
+     "rot": -1.75,
+     "dur": 0.45
+    },
+    {
+     "at": "Itulah tutupnya",
+     "anim": "handsHips",
+     "face": "happy",
+     "rot": -1.0
+    },
+    {
+     "at": "Tapi setiap",
+     "anim": "idle",
+     "face": "sad",
+     "to": [
+      0.98,
+      0,
+      -0.45
+     ],
+     "rot": -1.571,
+     "dur": 0.5,
+     "hands": [
+      0.55,
+      1.04,
+      -0.52
+     ]
+    },
+    {
+     "at": "jatuh ke",
+     "anim": "handsHead",
+     "face": "shocked",
+     "hands": null
+    },
+    {
+     "at": "Kamu pun",
+     "anim": "idle",
+     "face": "neutral",
+     "to": [
+      1.02,
+      0,
+      -0.55
+     ],
+     "rot": -1.05,
+     "dur": 0.6
+    },
+    {
+     "at": "memasang dua",
+     "anim": "drill"
+    },
+    {
+     "at": "Itulah engselnya",
+     "anim": "handsHips",
+     "face": "happy",
+     "rot": -0.6,
+     "to": [
+      1.02,
+      0,
+      0.2
+     ],
+     "dur": 0.5
+    },
+    {
+     "at": "Begitu arang",
+     "anim": "work",
+     "face": "neutral",
+     "rot": -1.6
+    },
+    {
+     "at": "rumputmu ikut",
+     "anim": "handsHead",
+     "face": "shocked",
+     "to": [
+      1.3,
+      0,
+      0.75
+     ],
+     "jump": 0.3,
+     "dur": 0.45
+    },
+    {
+     "at": "jadi kamu mengelas",
+     "anim": "weld",
+     "face": "neutral",
+     "to": [
+      0.95,
+      0,
+      0.34
+     ],
+     "rot": -1.75,
+     "dur": 0.5
+    },
+    {
+     "at": "Itulah kakinya",
+     "anim": "handsHips",
+     "face": "happy",
+     "rot": -0.7,
+     "to": [
+      1.02,
+      0,
+      0.4
+     ],
+     "dur": 0.4
+    },
+    {
+     "at": "logamnya panas",
+     "anim": "idle",
+     "face": "neutral",
+     "to": [
+      0.98,
+      0,
+      0.42
+     ],
+     "rot": -1.65,
+     "dur": 0.4,
+     "hands": [
+      0.52,
+      1.0,
+      0.36
+     ]
+    },
+    {
+     "at": "jarimu melepuh",
+     "hands": null,
+     "anim": "scratch",
+     "face": "shocked",
+     "to": [
+      1.3,
+      0,
+      0.65
+     ],
+     "jump": 0.35,
+     "dur": 0.4,
+     "rot": -0.5
+    },
+    {
+     "at": "Kamu memasang sepotong",
+     "anim": "drill",
+     "face": "neutral",
+     "to": [
+      0.95,
+      0,
+      0.45
+     ],
+     "rot": -1.95,
+     "dur": 0.5
+    },
+    {
+     "at": "Itulah pegangannya",
+     "anim": "point",
+     "face": "happy",
+     "rot": -0.9
+    },
+    {
+     "at": "Lalu arang",
+     "anim": "confused",
+     "face": "sad",
+     "to": [
+      1.05,
+      0,
+      0.35
+     ],
+     "dur": 0.5
+    },
+    {
+     "at": "Kamu mengangkat",
+     "anim": "work",
+     "face": "neutral",
+     "to": [
+      0.95,
+      0,
+      0.34
+     ],
+     "rot": -1.75,
+     "dur": 0.45
+    },
+    {
+     "at": "melubangi",
+     "anim": "drill"
+    },
+    {
+     "at": "Itulah penampung",
+     "anim": "handsHips",
+     "face": "happy",
+     "rot": -0.8
+    },
+    {
+     "at": "Saat tutup",
+     "anim": "idle",
+     "face": "neutral",
+     "rot": -1.4
+    },
+    {
+     "at": "api tetap",
+     "anim": "confused",
+     "face": "sad",
+     "rot": -0.7
+    },
+    {
+     "at": "Kamu membuat",
+     "anim": "drill",
+     "face": "neutral",
+     "to": [
+      0.95,
+      0,
+      0.34
+     ],
+     "rot": -1.75,
+     "dur": 0.45
+    },
+    {
+     "at": "Itulah ventilasinya",
+     "anim": "handsHips",
+     "face": "happy",
+     "rot": -0.8
+    },
+    {
+     "at": "Steik yang#2",
+     "anim": "idle",
+     "face": "neutral",
+     "rot": -1.3
+    },
+    {
+     "at": "gosong",
+     "anim": "faceCover",
+     "face": "shocked"
+    },
+    {
+     "at": "Kamu mengelas penyangga",
+     "anim": "weld",
+     "face": "neutral",
+     "rot": -1.75
+    },
+    {
+     "at": "Itulah jeruji",
+     "anim": "handsHips",
+     "face": "happy",
+     "rot": -0.8
+    },
+    {
+     "at": "Sekarang pemanggangmu",
+     "anim": "push",
+     "face": "sad",
+     "to": [
+      1.15,
+      0,
+      0
+     ],
+     "rot": -1.571,
+     "dur": 0.5
+    },
+    {
+     "at": "begitu berat",
+     "anim": "push",
+     "face": "shocked"
+    },
+    {
+     "at": "menggesernya",
+     "anim": "push",
+     "to": [
+      6.050000000000001,
+      0,
+      -0.3
+     ],
+     "dur": 1.55
+    },
+    {
+     "at": "Kamu memasang poros",
+     "anim": "weld",
+     "face": "neutral",
+     "to": [
+      5.45,
+      0,
+      0.55
+     ],
+     "rot": -2.6,
+     "dur": 0.5
+    },
+    {
+     "at": "Itulah rodanya",
+     "anim": "handsHips",
+     "face": "happy",
+     "to": [
+      5.92,
+      0,
+      0.04999999999999999
+     ],
+     "rot": -0.8,
+     "dur": 0.6
+    },
+    {
+     "at": "Setiap mengangkat",
+     "anim": "idle",
+     "face": "neutral",
+     "to": [
+      5.800000000000001,
+      0,
+      0.75
+     ],
+     "rot": 3.45,
+     "dur": 0.5
+    },
+    {
+     "at": "kerepotan",
+     "face": "shocked"
+    },
+    {
+     "at": "papan di depan",
+     "anim": "idle",
+     "face": "neutral"
+    },
+    {
+     "at": "Itulah raknya",
+     "anim": "handsHips",
+     "face": "happy",
+     "to": [
+      5.92,
+      0,
+      0.15000000000000002
+     ],
+     "rot": -0.7,
+     "dur": 0.5
+    },
+    {
+     "at": "Terakhir,",
+     "anim": "work",
+     "face": "neutral",
+     "rot": -1.5
+    },
+    {
+     "at": "kamu tak bisa",
+     "anim": "confused",
+     "face": "sad",
+     "rot": -0.8
+    },
+    {
+     "at": "Maka kamu mengebor",
+     "anim": "drill",
+     "face": "neutral",
+     "to": [
+      5.8500000000000005,
+      0,
+      0.040000000000000036
+     ],
+     "rot": -1.75,
+     "dur": 0.45
+    },
+    {
+     "at": "Di dalamnya",
+     "anim": "idle",
+     "to": [
+      5.92,
+      0,
+      0.04999999999999999
+     ],
+     "rot": -1.0,
+     "dur": 0.5
+    },
+    {
+     "at": "Terlalu panas,",
+     "anim": "point",
+     "face": "shocked"
+    },
+    {
+     "at": "Terlalu dingin,",
+     "anim": "confused",
+     "face": "neutral"
+    },
+    {
+     "at": "Itulah termometernya",
+     "anim": "handsHips",
+     "face": "happy",
+     "rot": -0.6
+    },
+    {
+     "at": "Peringatan,",
+     "anim": "crossArms",
+     "face": "angry",
+     "to": [
+      5.92,
+      0,
+      0.04999999999999999
+     ],
+     "rot": -0.25,
+     "dur": 0.5
+    }
+   ]
+  },
+  {
+   "id": "adi",
+   "type": "person",
+   "pos": [
+    -3.6,
+    0,
+    0.35
+   ],
+   "shirt": "#6fbf5a",
+   "hair": "#2a1a14",
+   "hidden": true,
+   "rot": 1.571,
+   "keys": [
+    {
+     "at": "tiga teman",
+     "show": true
+    },
+    {
+     "at": "tiga teman+0.1",
+     "anim": "walk",
+     "to": [
+      -1.15,
+      0,
+      0.12
+     ],
+     "rot": 1.571,
+     "dur": 0.6
+    },
+    {
+     "at": "menggesernya",
+     "anim": "push",
+     "to": [
+      3.7500000000000004,
+      0,
+      -0.18
+     ],
+     "dur": 1.55
+    },
+    {
+     "at": "menggesernya+1.58",
+     "anim": "cheer",
+     "face": "happy"
+    },
+    {
+     "at": "Kamu memasang poros",
+     "show": false
+    }
+   ]
+  },
+  {
+   "id": "cici",
+   "type": "person",
+   "pos": [
+    -3.0,
+    0,
+    -0.95
+   ],
+   "shirt": "#e9b949",
+   "hair": "#8a4b2a",
+   "hidden": true,
+   "rot": 1.571,
+   "keys": [
+    {
+     "at": "tiga teman",
+     "show": true
+    },
+    {
+     "at": "tiga teman+0.1",
+     "anim": "walk",
+     "to": [
+      -0.95,
+      0,
+      -0.62
+     ],
+     "rot": 1.571,
+     "dur": 0.6
+    },
+    {
+     "at": "menggesernya",
+     "anim": "push",
+     "to": [
+      3.95,
+      0,
+      -0.9199999999999999
+     ],
+     "dur": 1.55
+    },
+    {
+     "at": "menggesernya+1.58",
+     "anim": "cheer",
+     "face": "happy"
+    },
+    {
+     "at": "Kamu memasang poros",
+     "show": false
+    }
+   ]
+  },
+  {
+   "id": "steak",
+   "type": "prop-steak-v1",
+   "pos": [
+    1.0,
+    1.15,
+    0.6
+   ],
+   "hidden": true,
+   "keys": [
+    {
+     "at": "steik yang",
+     "show": true
+    },
+    {
+     "at": "yang kamu lempar",
+     "to": [
+      0.1,
+      0.74,
+      0.1
+     ],
+     "jump": 0.65,
+     "dur": 0.45,
+     "spin": 1
+    },
+    {
+     "at": "cuma memantul",
+     "to": [
+      -1.25,
+      0.02,
+      0.95
+     ],
+     "jump": 0.6,
+     "dur": 0.6,
+     "spin": 1
+    },
+    {
+     "at": "Maka kamu",
+     "show": false
+    }
+   ]
+  },
+  {
+   "id": "plate",
+   "type": "prop-meat-plate-v1",
+   "pos": [
+    5.800000000000001,
+    1.0,
+    0.45
+   ],
+   "hidden": true,
+   "keys": [
+    {
+     "at": "Setiap mengangkat",
+     "show": true,
+     "hold": "budi",
+     "dur": 0.3
+    },
+    {
+     "at": "papan di depan+0.9",
+     "place": [
+      4.7,
+      0.92,
+      0.18
+     ],
+     "dur": 0.6,
+     "arc": 0.1
+    },
+    {
+     "at": "Terakhir,",
+     "show": false
+    }
+   ]
+  },
+  {
+   "id": "bad1",
+   "type": "prop-bad-drum-v1",
+   "pos": [
+    3.8500000000000005,
+    3.0,
+    0.39999999999999997
+   ],
+   "hidden": true,
+   "keys": [
+    {
+     "at": "drum galvanis",
+     "show": true,
+     "to": [
+      3.8500000000000005,
+      0,
+      0.39999999999999997
+     ],
+     "dur": 0.55,
+     "ease": "bounce"
+    }
+   ]
+  },
+  {
+   "id": "bad2",
+   "type": "prop-bad-drum-v1",
+   "kind": "chemical",
+   "pos": [
+    4.65,
+    3.0,
+    0.75
+   ],
+   "hidden": true,
+   "keys": [
+    {
+     "at": "drum bekas",
+     "show": true,
+     "to": [
+      4.65,
+      0,
+      0.75
+     ],
+     "dur": 0.55,
+     "ease": "bounce"
+    }
+   ]
+  }
+ ],
+ "camera": [
+  {
+   "at": 0,
+   "pos": [
+    -2.82,
+    6.04,
+    7.47
+   ],
+   "look": [
+    0.2,
+    0.6,
+    0
+   ],
+   "move": 0
+  },
+  {
+   "at": 0.2,
+   "pos": [
+    -0.59,
+    2.93,
+    5.05
+   ],
+   "look": [
+    0.3,
+    0.65,
+    0
+   ],
+   "move": 1.4,
+   "fit": [
+    "grill",
+    "budi"
+   ],
+   "margin": 1.04
+  },
+  {
+   "at": "Masalahnya,",
+   "pos": [
+    0.02,
+    4.25,
+    6.38
+   ],
+   "look": [
+    0.35,
+    0.75,
+    0
+   ],
+   "fit": [
+    "grill",
+    "budi"
+   ],
+   "margin": 1.04
+  },
+  {
+   "at": "Maka kamu",
+   "pos": [
+    0.85,
+    2.99,
+    3.2
+   ],
+   "look": [
+    0.25,
+    0.6,
+    0.1
+   ],
+   "fit": [
+    "grill",
+    "budi"
+   ],
+   "margin": 1.04
+  },
+  {
+   "at": "Itulah tutupnya",
+   "pos": [
+    -3.36,
+    3.45,
+    4.04
+   ],
+   "look": [
+    0.15,
+    0.75,
+    0
+   ],
+   "fit": [
+    "grill",
+    "budi"
+   ],
+   "margin": 1.04
+  },
+  {
+   "at": "Tapi setiap",
+   "pos": [
+    2.64,
+    3.08,
+    4.31
+   ],
+   "look": [
+    0.25,
+    0.85,
+    0
+   ],
+   "fit": [
+    "grill",
+    "budi"
+   ],
+   "margin": 1.04
+  },
+  {
+   "at": "harus terus",
+   "pos": [
+    -3.56,
+    3.21,
+    3.93
+   ],
+   "look": [
+    0.55,
+    1.05,
+    0.1
+   ]
+  },
+  {
+   "at": "Kamu pun",
+   "pos": [
+    -2.42,
+    3.38,
+    -3.26
+   ],
+   "look": [
+    0.25,
+    0.8,
+    -0.3
+   ],
+   "move": 1.2,
+   "fit": [
+    "grill",
+    "budi"
+   ],
+   "margin": 1.04
+  },
+  {
+   "at": "Itulah engselnya",
+   "pos": [
+    1.2,
+    4.35,
+    5.13
+   ],
+   "look": [
+    0.2,
+    0.75,
+    0
+   ],
+   "move": 1.2,
+   "fit": [
+    "grill",
+    "budi"
+   ],
+   "margin": 1.04
+  },
+  {
+   "at": "Begitu arang",
+   "pos": [
+    1.04,
+    3.47,
+    3.2
+   ],
+   "look": [
+    0.3,
+    0.6,
+    0
+   ],
+   "fit": [
+    "grill",
+    "budi"
+   ],
+   "margin": 1.04
+  },
+  {
+   "at": "rumputmu ikut",
+   "pos": [
+    -3.76,
+    4.11,
+    6.21
+   ],
+   "look": [
+    0.45,
+    0.7,
+    0.2
+   ],
+   "fit": [
+    "grill",
+    "budi"
+   ],
+   "margin": 1.04
+  },
+  {
+   "at": "empat pipa",
+   "pos": [
+    2.36,
+    1.91,
+    3.51
+   ],
+   "look": [
+    0.25,
+    0.6,
+    0
+   ],
+   "fit": [
+    "grill",
+    "budi"
+   ],
+   "margin": 1.04
+  },
+  {
+   "at": "Itulah kakinya",
+   "pos": [
+    -3.36,
+    3.0,
+    5.94
+   ],
+   "look": [
+    0.2,
+    0.6,
+    0
+   ],
+   "fit": [
+    "grill",
+    "budi"
+   ],
+   "margin": 1.04
+  },
+  {
+   "at": "Lima menit",
+   "pos": [
+    2.42,
+    2.76,
+    3.96
+   ],
+   "look": [
+    0.45,
+    1.0,
+    0.1
+   ],
+   "fit": [
+    "grill",
+    "budi"
+   ],
+   "margin": 1.04
+  },
+  {
+   "at": "Kamu memasang sepotong",
+   "pos": [
+    -1.55,
+    2.69,
+    3.94
+   ],
+   "look": [
+    0.15,
+    1.0,
+    0.3
+   ],
+   "keep": false
+  },
+  {
+   "at": "Lalu arang",
+   "pos": [
+    0.77,
+    3.67,
+    1.81
+   ],
+   "look": [
+    0.0,
+    0.85,
+    0
+   ],
+   "keep": false
+  },
+  {
+   "at": "Kamu mengangkat",
+   "pos": [
+    -2.38,
+    4.28,
+    3.54
+   ],
+   "look": [
+    0.3,
+    0.75,
+    0
+   ],
+   "fit": [
+    "grill",
+    "budi"
+   ],
+   "margin": 1.04
+  },
+  {
+   "at": "menggantung kaleng",
+   "pos": [
+    1.53,
+    1.17,
+    2.9
+   ],
+   "look": [
+    0.1,
+    0.55,
+    0.1
+   ],
+   "keep": false
+  },
+  {
+   "at": "Saat tutup",
+   "pos": [
+    -3.0,
+    3.65,
+    5.57
+   ],
+   "look": [
+    0.35,
+    0.9,
+    0
+   ],
+   "fit": [
+    "grill",
+    "budi"
+   ],
+   "margin": 1.04
+  },
+  {
+   "at": "Kamu membuat",
+   "pos": [
+    2.15,
+    2.47,
+    2.69
+   ],
+   "look": [
+    0.2,
+    0.85,
+    0.1
+   ],
+   "keep": false
+  },
+  {
+   "at": "masing-masing",
+   "pos": [
+    -2.19,
+    2.74,
+    2.77
+   ],
+   "look": [
+    -0.2,
+    1.0,
+    0.3
+   ],
+   "keep": false
+  },
+  {
+   "at": "Steik yang#2",
+   "pos": [
+    0.92,
+    3.6,
+    2.89
+   ],
+   "look": [
+    0.15,
+    0.8,
+    0
+   ],
+   "fit": [
+    "grill",
+    "budi"
+   ],
+   "margin": 1.04
+  },
+  {
+   "at": "Kamu mengelas penyangga",
+   "pos": [
+    0.89,
+    4.18,
+    4.86
+   ],
+   "look": [
+    0.3,
+    0.8,
+    0
+   ],
+   "fit": [
+    "grill",
+    "budi"
+   ],
+   "margin": 1.04
+  },
+  {
+   "at": "Sekarang pemanggangmu",
+   "pos": [
+    0.95,
+    3.41,
+    4.72
+   ],
+   "look": [
+    0.2,
+    0.8,
+    0
+   ],
+   "fit": [
+    "grill",
+    "budi"
+   ],
+   "margin": 1.04
+  },
+  {
+   "at": "tiga teman",
+   "pos": [
+    -3.75,
+    5.93,
+    8.62
+   ],
+   "look": [
+    -0.1,
+    0.8,
+    0
+   ],
+   "fit": [
+    "grill",
+    "budi",
+    "adi",
+    "cici"
+   ],
+   "margin": 1.04
+  },
+  {
+   "at": "menggesernya",
+   "pos": [
+    4.55,
+    5.16,
+    6.28
+   ],
+   "look": [
+    3.0380000000000003,
+    0.8,
+    -0.3
+   ],
+   "move": 1.5,
+   "fit": [
+    "grill",
+    "budi",
+    "adi",
+    "cici"
+   ],
+   "margin": 1.04
+  },
+  {
+   "at": "Kamu memasang poros",
+   "pos": [
+    1.25,
+    1.85,
+    2.79
+   ],
+   "look": [
+    4.550000000000001,
+    0.45,
+    -0.3
+   ],
+   "move": 1.0,
+   "keep": false
+  },
+  {
+   "at": "lalu menambahkan",
+   "pos": [
+    3.14,
+    1.11,
+    2.08
+   ],
+   "look": [
+    4.45,
+    0.4,
+    -0.09999999999999998
+   ],
+   "keep": false
+  },
+  {
+   "at": "Itulah rodanya",
+   "pos": [
+    1.43,
+    3.23,
+    5.69
+   ],
+   "look": [
+    4.75,
+    0.6,
+    -0.3
+   ],
+   "fit": [
+    "grill",
+    "budi"
+   ],
+   "margin": 1.04
+  },
+  {
+   "at": "Setiap mengangkat",
+   "pos": [
+    4.35,
+    3.53,
+    3.88
+   ],
+   "look": [
+    5.25,
+    0.95,
+    0.0
+   ],
+   "fit": [
+    "grill",
+    "budi"
+   ],
+   "margin": 1.04
+  },
+  {
+   "at": "papan di depan",
+   "pos": [
+    4.33,
+    3.79,
+    4.58
+   ],
+   "look": [
+    5.050000000000001,
+    0.85,
+    0.04999999999999999
+   ],
+   "fit": [
+    "grill",
+    "budi"
+   ],
+   "margin": 1.04
+  },
+  {
+   "at": "Terakhir,",
+   "pos": [
+    5.46,
+    3.81,
+    3.27
+   ],
+   "look": [
+    5.15,
+    0.9,
+    -0.3
+   ],
+   "fit": [
+    "grill",
+    "budi"
+   ],
+   "margin": 1.04
+  },
+  {
+   "at": "kamu tak bisa",
+   "pos": [
+    5.22,
+    3.48,
+    6.88
+   ],
+   "look": [
+    5.3500000000000005,
+    1.0,
+    -0.3
+   ],
+   "fit": [
+    "grill",
+    "budi"
+   ],
+   "margin": 1.04
+  },
+  {
+   "at": "masih mentah",
+   "pos": [
+    7.57,
+    3.19,
+    3.31
+   ],
+   "look": [
+    5.4,
+    1.1,
+    -0.3
+   ],
+   "fit": [
+    "grill",
+    "budi"
+   ],
+   "margin": 1.04
+  },
+  {
+   "at": "Maka kamu mengebor",
+   "pos": [
+    2.44,
+    3.09,
+    3.74
+   ],
+   "look": [
+    5.2,
+    1.05,
+    -0.19999999999999998
+   ],
+   "fit": [
+    "grill",
+    "budi"
+   ],
+   "margin": 1.04
+  },
+  {
+   "at": "Di dalamnya",
+   "pos": [
+    5.49,
+    2.21,
+    1.89
+   ],
+   "look": [
+    4.9,
+    1.2,
+    -0.04999999999999999
+   ],
+   "move": 1.1,
+   "keep": false
+  },
+  {
+   "at": "Terlalu panas,",
+   "pos": [
+    5.24,
+    3.48,
+    5.25
+   ],
+   "look": [
+    5.15,
+    0.95,
+    -0.19999999999999998
+   ],
+   "move": 0.9,
+   "fit": [
+    "grill",
+    "budi"
+   ],
+   "margin": 1.04
+  },
+  {
+   "at": "Itulah termometernya",
+   "pos": [
+    5.76,
+    3.03,
+    4.26
+   ],
+   "look": [
+    5.2,
+    0.95,
+    -0.3
+   ],
+   "fit": [
+    "grill",
+    "budi"
+   ],
+   "margin": 1.04
+  },
+  {
+   "at": "Peringatan,",
+   "pos": [
+    1.39,
+    4.59,
+    7.61
+   ],
+   "look": [
+    4.9,
+    0.75,
+    0.10000000000000003
+   ],
+   "fit": [
+    "bad1",
+    "bad2",
+    "budi"
+   ]
+  }
+ ],
+ "fx": [
+  {
+   "type": "dust",
+   "at": 0.75,
+   "dur": 0.6,
+   "pos": [
+    0,
+    0.05,
+    0.2
+   ],
+   "size": 0.16
+  },
+  {
+   "type": "sparkle",
+   "at": "jadilah",
+   "dur": 1.0,
+   "on": "grill",
+   "offset": [
+    0,
+    0.8,
+    0.3
+   ]
+  },
+  {
+   "type": "sparks",
+   "at": "Maka kamu+0.2",
+   "until": "seperti kaleng",
+   "pos": [
+    0.55,
+    0.42,
+    0.38
+   ]
+  },
+  {
+   "type": "dust",
+   "at": "jatuh ke+0.45",
+   "dur": 0.7,
+   "pos": [
+    0.1,
+    0.05,
+    -1.0
+   ],
+   "size": 0.16
+  },
+  {
+   "type": "sparks",
+   "at": "memasang dua",
+   "until": "Itulah engselnya",
+   "pos": [
+    0.38,
+    0.4,
+    -0.42
+   ]
+  },
+  {
+   "type": "fire",
+   "at": "rumputmu",
+   "until": "empat pipa+0.3",
+   "pos": [
+    0.45,
+    0,
+    0.45
+   ],
+   "size": 1.0
+  },
+  {
+   "type": "fire",
+   "at": "rumputmu+0.15",
+   "until": "empat pipa+0.4",
+   "pos": [
+    -0.5,
+    0,
+    0.45
+   ],
+   "size": 0.8
+  },
+  {
+   "type": "fire",
+   "at": "rumputmu+0.3",
+   "until": "empat pipa+0.2",
+   "pos": [
+    -0.1,
+    0,
+    -0.45
+   ],
+   "size": 0.9
+  },
+  {
+   "type": "smoke",
+   "at": "rumputmu",
+   "until": "empat pipa+0.8",
+   "pos": [
+    -0.5,
+    0.3,
+    0.1
+   ],
+   "height": 1.5,
+   "size": 0.15
+  },
+  {
+   "type": "sparks",
+   "at": "jadi kamu mengelas+0.4",
+   "until": "Itulah kakinya",
+   "pos": [
+    0.5,
+    0.45,
+    0.3
+   ]
+  },
+  {
+   "type": "smoke",
+   "at": "logamnya panas",
+   "until": "Kamu memasang sepotong",
+   "pos": [
+    0,
+    1.25,
+    0
+   ],
+   "height": 1.0,
+   "size": 0.1,
+   "color": "#f2e3d5",
+   "prewarm": true
+  },
+  {
+   "type": "burst",
+   "at": "jarimu melepuh",
+   "dur": 0.5,
+   "pos": [
+    0.95,
+    1.15,
+    0.4
+   ],
+   "size": 0.25
+  },
+  {
+   "type": "smoke",
+   "at": "Lalu arang",
+   "dur": 2.4,
+   "pos": [
+    0,
+    0.75,
+    0
+   ],
+   "height": 0.7,
+   "size": 0.09,
+   "color": "#8a8f98"
+  },
+  {
+   "type": "sparks",
+   "at": "melubangi",
+   "until": "menggantung",
+   "pos": [
+    0.1,
+    0.45,
+    0.36
+   ]
+  },
+  {
+   "type": "forceArrow",
+   "at": "yang bisa diputar",
+   "until": "Steik yang#2",
+   "pos": [
+    0.75,
+    0.45,
+    0.75
+   ],
+   "dir": [
+    -0.55,
+    0.25,
+    -0.55
+   ],
+   "color": "#55c4e4",
+   "length": 0.55
+  },
+  {
+   "type": "forceArrow",
+   "at": "yang bisa diputar+0.3",
+   "until": "Steik yang#2",
+   "pos": [
+    -0.36,
+    1.35,
+    0.3
+   ],
+   "dir": [
+    0,
+    1,
+    0
+   ],
+   "color": "#ff8c24",
+   "length": 0.55
+  },
+  {
+   "type": "smoke",
+   "at": "gosong",
+   "until": "Kamu mengelas penyangga",
+   "pos": [
+    0,
+    1.05,
+    0
+   ],
+   "height": 1.2,
+   "size": 0.13,
+   "color": "#6f737b",
+   "prewarm": true
+  },
+  {
+   "type": "sparks",
+   "at": "Kamu mengelas penyangga+0.2",
+   "until": "menaruh batang-batang+0.6",
+   "pos": [
+    0.5,
+    0.82,
+    0.25
+   ]
+  },
+  {
+   "type": "dust",
+   "at": "menggesernya+0.2",
+   "until": "menggesernya+1.0",
+   "on": "grill",
+   "offset": [
+    -0.8,
+    0.05,
+    0.2
+   ],
+   "size": 0.14
+  },
+  {
+   "type": "dust",
+   "at": "menggesernya+1.2",
+   "until": "menggesernya+2.0",
+   "on": "grill",
+   "offset": [
+    -0.8,
+    0.05,
+    0.2
+   ],
+   "size": 0.14
+  },
+  {
+   "type": "sparks",
+   "at": "Kamu memasang poros+0.3",
+   "until": "Itulah rodanya",
+   "on": "grill",
+   "offset": [
+    -0.55,
+    0.2,
+    0.42
+   ]
+  },
+  {
+   "type": "sparks",
+   "at": "Maka kamu mengebor+0.2",
+   "until": "pengukur suhu",
+   "on": "grill",
+   "offset": [
+    0.05,
+    1.12,
+    0.3
+   ]
+  },
+  {
+   "type": "spinArrow",
+   "at": "memutar kumparan",
+   "until": "Terlalu panas,",
+   "on": "grill",
+   "offset": [
+    0,
+    1.09,
+    0.42
+   ],
+   "radius": 0.17,
+   "tilt": 1.0,
+   "color": "#ffc434"
+  },
+  {
+   "type": "smoke",
+   "at": "Terlalu panas,",
+   "until": "Terlalu dingin,",
+   "on": "grill",
+   "offset": [
+    -0.4,
+    1.25,
+    0
+   ],
+   "height": 1.0,
+   "size": 0.11
+  },
+  {
+   "type": "sparkle",
+   "at": "Itulah termometernya",
+   "dur": 1.4,
+   "on": "grill",
+   "offset": [
+    0,
+    1.1,
+    0.4
+   ]
+  },
+  {
+   "type": "dust",
+   "at": "drum galvanis+0.4",
+   "dur": 0.6,
+   "on": "bad1",
+   "offset": [
+    0,
+    0.05,
+    0
+   ],
+   "size": 0.13
+  },
+  {
+   "type": "dust",
+   "at": "drum bekas+0.4",
+   "dur": 0.6,
+   "on": "bad2",
+   "offset": [
+    0,
+    0.05,
+    0
+   ],
+   "size": 0.13
+  }
+ ],
+ "overlays": [
+  {
+   "type": "tag",
+   "at": 0.9,
+   "dur": 1.5,
+   "text": "drum baja",
+   "color": "yellow",
+   "size": 115,
+   "on": "grill",
+   "offset": [
+    0,
+    1.15,
+    0.2
+   ]
+  },
+  {
+   "type": "emote",
+   "on": "budi",
+   "icon": "question",
+   "at": "Masalahnya,",
+   "dur": 1.3
+  },
+  {
+   "type": "tag",
+   "at": "Itulah tutupnya",
+   "dur": 1.3,
+   "text": "TUTUP",
+   "color": "yellow",
+   "size": 130,
+   "on": "grill",
+   "offset": [
+    0,
+    1.55,
+    0.1
+   ]
+  },
+  {
+   "type": "tag",
+   "at": "Itulah engselnya",
+   "dur": 1.4,
+   "text": "engsel",
+   "color": "sky",
+   "size": 110,
+   "on": "grill",
+   "offset": [
+    0,
+    1.35,
+    -0.2
+   ]
+  },
+  {
+   "type": "emote",
+   "on": "budi",
+   "icon": "exclaim",
+   "at": "rumputmu",
+   "dur": 1.1
+  },
+  {
+   "type": "tag",
+   "at": "Itulah kakinya",
+   "dur": 1.3,
+   "text": "kaki",
+   "color": "yellow",
+   "size": 110,
+   "on": "grill",
+   "offset": [
+    0,
+    1.6,
+    0
+   ]
+  },
+  {
+   "type": "ff",
+   "at": "Lima menit",
+   "dur": 1.3,
+   "y": 12
+  },
+  {
+   "type": "tag",
+   "at": "Lima menit",
+   "dur": 1.3,
+   "text": "5 MENIT",
+   "color": "orange",
+   "size": 110,
+   "on": "grill",
+   "offset": [
+    0,
+    1.85,
+    0
+   ]
+  },
+  {
+   "type": "emote",
+   "on": "budi",
+   "icon": "anger",
+   "at": "jarimu melepuh",
+   "dur": 1.0
+  },
+  {
+   "type": "tag",
+   "at": "Itulah pegangannya",
+   "dur": 1.3,
+   "text": "pegangan",
+   "color": "yellow",
+   "size": 105,
+   "on": "grill",
+   "offset": [
+    0,
+    1.35,
+    0.5
+   ]
+  },
+  {
+   "type": "tag",
+   "at": "Itulah penampung",
+   "dur": 1.6,
+   "text": "penampung abu",
+   "color": "sky",
+   "size": 90,
+   "on": "grill",
+   "offset": [
+    0,
+    0.15,
+    0.7
+   ]
+  },
+  {
+   "type": "badge",
+   "icon": "cross",
+   "at": "Api tetap",
+   "dur": 1.4,
+   "on": "grill",
+   "offset": [
+    0,
+    1.65,
+    0
+   ]
+  },
+  {
+   "type": "tag",
+   "at": "Itulah ventilasinya",
+   "dur": 1.4,
+   "text": "ventilasi",
+   "color": "blue",
+   "size": 110,
+   "on": "grill",
+   "offset": [
+    0,
+    1.75,
+    0.1
+   ]
+  },
+  {
+   "type": "tag",
+   "at": "gosong",
+   "dur": 1.2,
+   "text": "gosong",
+   "color": "red",
+   "size": 110,
+   "on": "grill",
+   "offset": [
+    0,
+    1.75,
+    0
+   ]
+  },
+  {
+   "type": "tag",
+   "at": "Itulah jeruji",
+   "dur": 1.4,
+   "text": "jeruji",
+   "color": "yellow",
+   "size": 110,
+   "on": "grill",
+   "offset": [
+    0,
+    1.6,
+    0.1
+   ]
+  },
+  {
+   "type": "tag",
+   "at": "tiga teman",
+   "dur": 1.5,
+   "text": "3 TEMAN",
+   "color": "orange",
+   "size": 110,
+   "on": "grill",
+   "offset": [
+    -0.3,
+    2.3,
+    0
+   ]
+  },
+  {
+   "type": "tag",
+   "at": "Itulah rodanya",
+   "dur": 1.3,
+   "text": "roda",
+   "color": "sky",
+   "size": 110,
+   "on": "grill",
+   "offset": [
+    -0.55,
+    1.45,
+    0.3
+   ]
+  },
+  {
+   "type": "tag",
+   "at": "Itulah raknya",
+   "dur": 1.3,
+   "text": "rak",
+   "color": "yellow",
+   "size": 110,
+   "on": "grill",
+   "offset": [
+    0,
+    1.55,
+    0.4
+   ]
+  },
+  {
+   "type": "bubble",
+   "icon": "question",
+   "at": "kamu tak bisa",
+   "dur": 1.6,
+   "on": "budi",
+   "offset": [
+    0.15,
+    2.3,
+    0
+   ]
+  },
+  {
+   "type": "inset",
+   "at": "memutar kumparan",
+   "dur": 2.1,
+   "on": "grill",
+   "pos": [
+    0.0,
+    1.45,
+    1.35
+   ],
+   "look": [
+    0,
+    1.06,
+    0.3
+   ],
+   "fov": 22,
+   "y": 25,
+   "w": 520,
+   "h": 430,
+   "title": "kumparan logam"
+  },
+  {
+   "type": "tag",
+   "at": "Terlalu panas,",
+   "dur": 1.4,
+   "text": "PANAS",
+   "color": "red",
+   "size": 110,
+   "on": "grill",
+   "offset": [
+    0.1,
+    1.75,
+    0.1
+   ]
+  },
+  {
+   "type": "tag",
+   "at": "Terlalu dingin,",
+   "dur": 1.4,
+   "text": "DINGIN",
+   "color": "blue",
+   "size": 110,
+   "on": "grill",
+   "offset": [
+    0.1,
+    1.75,
+    0.1
+   ]
+  },
+  {
+   "type": "tag",
+   "at": "Itulah termometernya",
+   "dur": 1.4,
+   "text": "termometer",
+   "color": "yellow",
+   "size": 100,
+   "on": "grill",
+   "offset": [
+    0,
+    1.65,
+    0.2
+   ]
+  },
+  {
+   "type": "icon",
+   "icon": "exclaim",
+   "at": "Peringatan,",
+   "dur": 1.4,
+   "x": 50,
+   "y": 17,
+   "size": 190
+  },
+  {
+   "type": "tag",
+   "at": "drum galvanis",
+   "dur": 1.9,
+   "text": "galvanis",
+   "color": "red",
+   "size": 95,
+   "on": "bad1",
+   "offset": [
+    0,
+    1.55,
+    0
+   ]
+  },
+  {
+   "type": "tag",
+   "at": "drum bekas",
+   "dur": 1.8,
+   "text": "bahan kimia",
+   "color": "red",
+   "size": 90,
+   "on": "bad2",
+   "offset": [
+    0,
+    1.15,
+    0
+   ]
+  },
+  {
+   "type": "icon",
+   "icon": "cross",
+   "at": "drum galvanis+0.45",
+   "dur": 3.0,
+   "on": "bad1",
+   "offset": [
+    0,
+    0.55,
+    0.4
+   ],
+   "size": 150
+  },
+  {
+   "type": "icon",
+   "icon": "cross",
+   "at": "drum bekas+0.45",
+   "dur": 3.0,
+   "on": "bad2",
+   "offset": [
+    0,
+    0.55,
+    0.4
+   ],
+   "size": 150
+  },
+  {
+   "type": "flash",
+   "at": 103.4,
+   "dur": 0.45
+  },
+  {
+   "type": "emote",
+   "on": "budi",
+   "icon": "drop",
+   "at": "Hasilnya kadang",
+   "dur": 1.1
+  },
+  {
+   "type": "emote",
+   "on": "budi",
+   "icon": "question",
+   "at": "masih mentah",
+   "dur": 1.1
+  }
+ ]
+}

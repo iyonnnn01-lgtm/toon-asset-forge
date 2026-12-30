@@ -11,6 +11,12 @@ Self-contained Three.js + Playwright + FFmpeg renderer upgraded with a **modular
 Write and lint the script before building the world (`scripts/lint_script.py`).
 It holds the measured output spec (1080x1920 at 60 fps, text sizes, camera timing, loudness) and every actor pose, 3D effect, overlay and SFX name. Read it before writing any `storyboard.json`. `examples/demo_kitchen.json` is a worked example; `examples/fx_gallery.json` shows the effects.
 
+## Using the person's own voiceover
+Their recording replaces TTS. Put the spoken words, exactly and in order, in `script` (transcribe if needed), then
+`python3 scripts/words_from_vo.py storyboard.json vo.wav` writes word timings into the board. Cue everything by
+phrase (`"Itulah tutupnya"`, `"then#2"`), ship the file as `vo.wav` / `vo.mp3` next to the storyboard, and run
+`qa.py`, which flags cues that are out of order. The render then uses their voice.
+
 ## Look (Calibrated Across the Reference Videos)
 - **One persistent 3D world per video**, never slides. Real perspective camera (fov ~38) that flies between subjects with long sine-eased travels and never fully stops. Open with a high establishing shot that swoops down in the first second.
 - **Toon shading + Ink outlines**: 3-step `MeshToonMaterial` ramp (`kit.mat`), warm key light + hard cast shadows, built-in Depth+Normal ink outlines & subtle paper grain. NEVER use PBR materials (`MeshStandardMaterial`, `MeshPhysicalMaterial`).

@@ -25,3 +25,6 @@ Lihat **`SETUP_20_AKUN.txt`** untuk panduan lengkap pemakaian harian di ke-20 ak
 
 ## Writing the script
 Start with [`references/script-writing.md`](references/script-writing.md) (structure and pacing measured from the references) and check it with `python3 scripts/lint_script.py board.json`.
+
+## Your own voiceover
+`python3 scripts/words_from_vo.py board.json vo.wav` times each word of the board's `script` against your recording. `examples/demo_drum.json` is a 104 s build-up explainer timed this way.

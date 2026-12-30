@@ -188,6 +188,13 @@ export const props={
     add(torso,sph(.2),shirt,0,.53).scale.set(.93,.26,.5);                 // shoulder line
     add(torso,cyl(.045,.052,.12),skin,0,.64);
     add(torso,new THREE.TorusGeometry(.052,.012,8,20),shirt,0,.62,0,Math.PI/2);
+    const belt=mat(o.belt||'#3a2a20');add(torso,new THREE.TorusGeometry(.137,.017,8,36),belt,0,.012,0,Math.PI/2).scale.set(1.17,.66,1);
+    add(torso,box(.045,.035,.016),mat('#e8c55a'),0,.012,.097);
+    for(const x of[-1,1])add(torso,box(.05,.014,.05),mat(o.collar||'#f4efe2'),x*.038,.612,.052,.35,x*.5,x*-.35);
+    if(o.apron){const ap=mat(o.apron,tex.paint()),panel=(r,y0,y1,arc)=>{const q=new THREE.CylinderGeometry(r,r*1.04,y1-y0,24,1,true,-arc/2,arc);const m=add(torso,q,ap,0,(y0+y1)/2,0);m.material.side=THREE.DoubleSide;m.scale.set(1.2,1,.74);return m};
+      panel(.162,-.3,.2,2.3);panel(.158,.2,.43,1.25);
+      for(const x of[-1,1])add(torso,box(.022,.24,.012),ap,x*.085,.52,.098,-.22,0,x*-.12);
+      add(torso,box(.13,.085,.014),mat('#f4efe2'),0,-.07,.123)}
     const eyes=[],brows=[];const head=G();head.position.set(0,.77,.012);torso.add(head);
     const A=.092,B=.125,C=.105;add(head,sph(1),skin).scale.set(A,B,C);
     const onF=(x,y)=>C*Math.sqrt(Math.max(.05,1-(x/A)**2-(y/B)**2));
@@ -230,6 +237,10 @@ export const props={
     const legs=[mkLeg(-1),mkLeg(1)];
     if(o.backpack){const bp=G();bp.position.set(0,.3,-.13);torso.add(bp);add(bp,box(.28,.38,.14),mat(o.backpack),0,0,0);for(const x of[-.11,.11])add(torso,box(.04,.5,.03),mat('#2a2f36'),x,.34,.11).rotation.x=.04}
     g.userData.stride=2.3;
+    const tools={};{const w=arms[0].wr,mk=(n)=>{const t=G();t.position.set(0,-.07,.02);t.visible=false;w.add(t);tools[n]=t;return t},metal=mat('#c3cad3'),black=mat('#2a2d33');
+      const d=mk('drill');add(d,box(.07,.13,.07),mat('#e8a13a'),0,0,0);add(d,cyl(.012,.012,.14,8),metal,0,-.13,0);add(d,box(.05,.06,.11),black,0,.04,-.07);
+      const to=mk('weld');add(to,cyl(.024,.024,.14,10),black,0,0,0);add(to,cyl(.009,.012,.14,8),metal,0,-.12,0);add(to,sph(.017),mat('#ffd23f',null,{emissive:'#ffb000',emissiveIntensity:1}),0,-.2,0);
+      const sw=mk('saw');add(sw,box(.02,.34,.07),metal,0,-.18,0);add(sw,box(.04,.1,.09),mat('#d9482f'),0,0,0)}
     // grip([rightHandWorld|null, leftHandWorld|null], [w0, w1]): IK the arms onto points, over whatever pose is active.
     g.userData.grip=(targets,weights)=>{
       const L1=.3,L2=.31,down=new THREE.Vector3(0,-1,0),used=targets.map((p,i)=>p&&weights[i]>0?i:-1).filter(i=>i>=0);
@@ -251,6 +262,7 @@ export const props={
         a.sh.quaternion.slerp(qs,weights[i]);a.el.quaternion.slerp(new THREE.Quaternion().setFromUnitVectors(down,fore),weights[i]);a.wr.quaternion.identity()}
     };
     g.userData.pose=(anim,t,ph=0,sp=0,face='neutral')=>{
+      for(const k in tools)tools[k].visible=k===anim;
       if((anim==='walk'||anim==='run')&&sp<.06)anim='idle';
       // [brow tilt, brow height, smile curve (negative = frown), open mouth, eye height]
       const F={neutral:[.12,.052,.45,0,1],happy:[.02,.058,1.15,0,1],sad:[-.3,.05,-.8,0,1],angry:[.45,.045,-.55,0,.9],shocked:[.05,.07,0,1,1.35],sleep:[.05,.05,.2,0,.08]}[face]||[.12,.052,.45,0,1];
@@ -272,6 +284,12 @@ export const props={
       else if(anim==='point'){arms[1].sh.rotation.x=-1.5;arms[1].el.rotation.x=-.05;arms[1].wr.rotation.x=0;torso.rotation.y=-.15;head.rotation.y=.12}
       else if(anim==='hold'){arms.forEach(a=>{a.sh.rotation.x=-.75;a.el.rotation.x=-1.0})}
       else if(anim==='sit'){legs.forEach(l=>{l.hp.rotation.x=-1.52;l.kn.rotation.x=1.52;l.an.rotation.x=-.1});root.position.y=-.46;torso.rotation.x=.05;arms.forEach(a=>{a.sh.rotation.x=-.5;a.el.rotation.x=-.9})}
+      else if(anim==='drill'||anim==='weld'||anim==='saw'){g.updateMatrixWorld(true);const W=(x,y,z)=>g.localToWorld(new THREE.Vector3(x,y,z));
+        const j=anim==='saw'?Math.sin(t*13)*.11:Math.sin(t*41)*.008;
+        g.userData.grip([W(-.09,1.04+j*.2,.42+j),W(.13,.98,.36)],[1,1]);head.rotation.x=.3;torso.rotation.x+=.12}
+      else if(anim==='push'){g.updateMatrixWorld(true);const W=(x,y,z)=>g.localToWorld(new THREE.Vector3(x,y,z));
+        if(sp>.06){const q=Math.sin(ph);legs.forEach((l,i)=>{const s=i?-q:q;l.hp.rotation.x=-s*.55;l.kn.rotation.x=.15+Math.max(0,(i?-1:1)*Math.cos(ph))*.8})}
+        torso.rotation.x=.34;g.userData.grip([W(-.17,1.0,.5),W(.17,1.0,.5)],[1,1]);head.rotation.x=-.18}
       else if(anim==='faceCover'||anim==='handsHips'){g.updateMatrixWorld(true);const W=(x,y,z)=>g.localToWorld(new THREE.Vector3(x,y,z));
         if(anim==='faceCover'){g.userData.grip([W(-.075,1.66,.15),W(.075,1.66,.15)],[1,1]);head.rotation.x=.22;head.rotation.y=Math.sin(t*9)*.09;torso.rotation.x=.1}
         else{g.userData.grip([W(-.2,1.02,.06),W(.2,1.02,.06)],[1,1]);torso.rotation.x=-.06;head.rotation.x=-.08;head.rotation.y=Math.sin(t*2)*.14}}

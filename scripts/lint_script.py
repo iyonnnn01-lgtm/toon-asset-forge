@@ -7,7 +7,7 @@ b = json.loads(Path(sys.argv[1]).read_text())
 script = b['script']; words = b.get('words'); low = script.lower()
 toks = [re.sub(r"[^\w']", '', w) for w in low.split()]
 HOOK = r"^(kalau|jika|if |this is not|ini bukan|bayangkan)"
-TURN = {'tapi', 'tetapi', 'jadi', 'makanya', 'lalu', 'sampai', 'ternyata', 'sayangnya', 'but', 'so', 'until', 'then'}
+TURN = {'tapi', 'tetapi', 'jadi', 'makanya', 'lalu', 'sampai', 'ternyata', 'sayangnya', 'maka', 'masalahnya', 'setiap', 'saat', 'but', 'so', 'until', 'then'}
 NAME = r"(itu namanya|itulah|itu (dia )?|that's (the|his|your|a)|those (are|is))"
 out = []
 def check(ok, label, detail): out.append(f"{'PASS' if ok else 'WARN'}  {label}: {detail}")
