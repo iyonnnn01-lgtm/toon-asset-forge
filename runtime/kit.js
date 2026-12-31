@@ -261,6 +261,22 @@ export const props={
         const fore=T.clone().sub(elbow).normalize().applyQuaternion(qs.clone().invert());
         a.sh.quaternion.slerp(qs,weights[i]);a.el.quaternion.slerp(new THREE.Quaternion().setFromUnitVectors(down,fore),weights[i]);a.wr.quaternion.identity()}
     };
+    // m: {land 0..1, anti 0..1, air 0..1, hop 0..1, speed, phase, seed, moving} added on top of the current pose
+    g.userData.head=head;
+    g.userData.motion=(m,t)=>{
+      const bend=Math.max(m.land,m.anti*.75);
+      if(bend>0){legs.forEach(l=>{l.hp.rotation.x-=1.05*bend;l.kn.rotation.x+=1.75*bend;l.an.rotation.x-=.7*bend});root.position.y-=.3*bend;torso.rotation.x+=.34*bend;head.rotation.x-=.18*bend;
+        arms.forEach((a,i)=>{a.sh.rotation.x-=(m.land*.95-m.anti*.55);a.el.rotation.x-=.3*bend;a.sh.rotation.z+=(i?1:-1)*.12*bend})}
+      if(m.air>0){legs.forEach((l,i)=>{l.hp.rotation.x-=(i?.75:.45)*m.air;l.kn.rotation.x+=1.1*m.air});arms.forEach((a,i)=>{a.sh.rotation.z+=(i?1:-1)*.7*m.air;a.sh.rotation.x-=.5*m.air})}
+      if(m.hop>0){arms.forEach((a,i)=>{a.sh.rotation.z+=(i?1:-1)*.4*m.hop});head.rotation.x-=.16*m.hop}
+      if(m.glide){const s=Math.min(1,m.speed/.8),q=Math.sin(m.phase),c=Math.cos(m.phase); // travelling in a non-walk pose: still take steps
+        legs.forEach((l,i)=>{const w=i?-q:q,sw=Math.max(0,(i?-c:c));l.hp.rotation.x=l.hp.rotation.x*(1-s)-w*.55*s;l.kn.rotation.x=l.kn.rotation.x*(1-s)+(.08+sw*.9)*s;l.an.rotation.x=l.an.rotation.x*(1-s)+w*.18*s})}
+      if(m.moving){const s=Math.min(1,m.speed/1.2),q=Math.sin(m.phase);torso.rotation.y+=q*.11*s;head.rotation.y-=q*.08*s;torso.rotation.x+=.07*s;root.position.y+=(Math.abs(Math.cos(m.phase))-.6)*.045*s}
+      else{const o=m.seed*2.4; // a held pose never freezes: breathing, weight shift, small glances
+        torso.rotation.x+=Math.sin(t*2.2+o)*.018;torso.rotation.z+=Math.sin(t*.93+o)*.022;root.position.x+=Math.sin(t*.93+o)*.014;
+        head.rotation.y+=Math.sin(t*.71+o)*Math.sin(t*.29+o*2)*.2;head.rotation.x+=Math.sin(t*1.37+o)*.03;
+        arms.forEach((a,i)=>{a.sh.rotation.z+=Math.sin(t*2.2+o+i*1.7)*.022;a.el.rotation.x+=Math.sin(t*1.6+o+i*2.6)*.045})}
+    };
     g.userData.pose=(anim,t,ph=0,sp=0,face='neutral')=>{
       for(const k in tools)tools[k].visible=k===anim;
       if((anim==='walk'||anim==='run')&&sp<.06)anim='idle';

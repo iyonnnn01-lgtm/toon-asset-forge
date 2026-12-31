@@ -148,6 +148,17 @@ utensils, picture) goes at `z=-3.29`.
   `ff` / rewind icons for time jumps. Travel the camera instead of cutting.
 - No music bed. A distinct chime on naming labels is rare (4 % of labels), so labels use a soft pop.
 
+## Character motion (studied at 60 fps)
+The engine now does these by itself; write keys as before.
+- Pose changes take 0.42 s with a small wind-up and overshoot, and the head follows a beat later.
+- A held pose never freezes: breathing, weight shift, small glances.
+- A `jump` crouches first, tucks in the air, lands in a deep squat and rises slowly (0.55 s).
+- Moving in any pose takes steps (no sliding); longer moves face the way of travel, then turn to the key's `rot`.
+- A face changing to `shocked` or `happy` gives a little hop.
+- Actions in the references last 0.4-1.2 s and come about 17 times a minute even while the camera rests, so give
+  every sentence a move, a reach or a reaction.
+- Overlay `fade` (white, 0.6 s) joins places or closes the loop; prefer camera travel inside one world.
+
 ## Sound
 SFX are added automatically for camera moves, overlays, effects and jumps. Override per item with `"sfx": "name"`
 or `"sfx": "none"`, or add `"sfx": [{"at": 2.1, "name": "ding", "gain": 0.8}]`.

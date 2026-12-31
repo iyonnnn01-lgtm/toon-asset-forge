@@ -3700,9 +3700,9 @@
    "size": 150
   },
   {
-   "type": "flash",
-   "at": 103.4,
-   "dur": 0.45
+   "type": "fade",
+   "at": 103.45,
+   "dur": 0.7
   },
   {
    "type": "emote",

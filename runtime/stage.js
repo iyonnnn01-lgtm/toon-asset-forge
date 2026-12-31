@@ -3,6 +3,8 @@ import {THREE,props,sets,kit,registerAssetModule} from './kit.js';
 import {FX,ICONS,back} from './fx.js';
 const W=1080,H=1920,clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
 // Camera easing measured from 38 reference moves: easeInOutSine (mean error .009), median length 1.1 s.
+const snap=x=>{const c=1.15*1.525;return x<.5?(Math.pow(2*x,2)*((c+1)*2*x-c))/2:(Math.pow(2*x-2,2)*((c+1)*(x*2-2)+c)+2)/2};
+const turn=(a,b,p)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*p; // shortest way round
 const EASE={sine:x=>-(Math.cos(Math.PI*x)-1)/2,cubic:x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,linear:x=>x,out:x=>1-Math.pow(1-x,3),in:x=>x*x*x,back,
   bounce:x=>{const n=7.5625,d=2.75;return x<1/d?n*x*x:x<2/d?n*(x-=1.5/d)*x+.75:x<2.5/d?n*(x-=2.25/d)*x+.9375:n*(x-=2.625/d)*x+.984375}};
 const PUSH=.052,DRIFT=9,MAX_ORBIT=28; // push-in %/s and sideways arc deg/s while "holding"
@@ -30,7 +32,7 @@ window.__init=async video=>{
   const setFn=sets[V.set||'yard'];if(!setFn)throw new Error('unknown set '+(V.set||'yard'));
   world=setFn(scene,V.setOptions||{});
   for(const a of V.actors||[]){if(!props[a.type])throw new Error('unknown type '+a.type);const g=props[a.type](a);scene.add(g);
-    const nodes=[];g.traverse(o=>{if(o!==g)nodes.push(o)});actors.push({a,g,nodes,keys:[...(a.keys||[])].sort((x,y)=>x.at-y.at)});
+    const nodes=[];g.traverse(o=>{if(o!==g)nodes.push(o)});actors.push({a,g,nodes,seed:actors.length,keys:[...(a.keys||[])].sort((x,y)=>x.at-y.at)});
     const x=actors[actors.length-1],box=new THREE.Box3();g.position.set(0,0,0);g.rotation.y=0;g.updateMatrixWorld(true);box.setFromObject(g);
     const sz=box.getSize(new THREE.Vector3()),sc=a.scale||1;x.half=Math.max(.22,Math.min(1.4,Math.max(sz.x,sz.z)/2/sc));x.grip={half:Math.min(.3,sz.x/2/sc),y:sz.y*.35/sc,...(a.grip||{})}} // where hands hold this object
   for(const s of V.fx||[]){if(s.type==='shake')continue;if(!FX[s.type])throw new Error('unknown fx '+s.type+'; known: '+Object.keys(FX).join(', '));const e=FX[s.type](s,kit);e.obj.visible=false;scene.add(e.obj);effects.push({s,...e})}
@@ -66,14 +68,24 @@ window.__init=async video=>{
 function actorState(x,t){
   const{a,keys}=x;
   let pos=a.pos||[0,0,0],rot=a.rot||0,scale=a.scale||1,anim=a.anim||'idle',prev=anim,animAt=-9,face=a.face||'neutral',show=!a.hidden,pop=null,xray=a.xray??1,land=-9,jy=0,tint=null,hold=null,place=null;
-  const state={...(a.state||{})};let hands=null,handsAt=-9,lastHands=null;
+  const state={...(a.state||{})};let landAt=-9,anti=0,air=0,hop=0;let hands=null,handsAt=-9,lastHands=null;
   for(const k of keys){
     if(t<k.at)break;const dur=k.dur||.6,u=clamp((t-k.at)/dur),p=(EASE[k.ease]||EASE.sine)(u);
-    if(k.jump&&k.to&&u<.16)land=k.at-.11+u*dur*.2; // crouch before take-off
-    if(k.to){pos=lerp(pos,k.to,p);if(k.jump){jy+=4*k.jump*u*(1-u);if(u>=1)land=k.at+dur}}
-    if(k.rot!==undefined)rot=num(rot,k.rot,p);if(k.spin)rot+=k.spin*2*Math.PI*p;if(k.scale!==undefined)scale=num(scale,k.scale,p);if(k.xray!==undefined)xray=num(xray,k.xray,p);
+    const kFrom=pos;
+    if(k.to){
+      const person=a.type==='person',from=pos;
+      if(k.jump){ // wind up, fly, land
+        const wind=person?Math.min(.16,dur*.3):0,v=clamp((t-k.at-wind)/(dur-wind));
+        if(t<k.at+wind)anti=Math.sin(Math.PI*.5*clamp((t-k.at)/wind));
+        pos=lerp(pos,k.to,EASE.sine(v));jy+=4*k.jump*v*(1-v);if(v>0&&v<1)air=Math.sin(Math.PI*v);if(u>=1){land=k.at+dur;landAt=k.at+dur}
+      }else pos=lerp(pos,k.to,p);
+    }
+    const rot0=rot;if(k.rot!==undefined)rot=turn(rot,k.rot,p);
+    if(k.to&&!k.jump&&a.type==='person'&&(k.anim||anim)!=='push'){ // a real walk between spots: face the way, then turn to the work
+      const dx=k.to[0]-kFrom[0],dz=k.to[2]-kFrom[2];
+      if(Math.hypot(dx,dz)>.45){const h=turn(rot0,Math.atan2(dx,dz),EASE.sine(clamp((t-k.at)/.2)));rot=k.rot===undefined?h:turn(h,k.rot,EASE.sine(clamp((u-.68)/.32)))}}if(k.spin)rot+=k.spin*2*Math.PI*p;if(k.scale!==undefined)scale=num(scale,k.scale,p);if(k.xray!==undefined)xray=num(xray,k.xray,p);
     if(k.anim&&k.anim!==anim){prev=anim;anim=k.anim;animAt=k.at}
-    if(k.face)face=k.face;if(k.show!==undefined){show=k.show;pop=k.show?k.at:null}
+    if(k.face){if((k.face==='shocked'||k.face==='happy')&&k.face!==face){const q=(t-k.at)/.34;if(q>=0&&q<1)hop=Math.sin(Math.PI*q)*(k.face==='shocked'?1:.55)}face=k.face} // a change of feeling is a visible takeif(k.show!==undefined){show=k.show;pop=k.show?k.at:null}
     if(k.tint&&t<k.at+dur)tint={color:k.tint,k:Math.sin(Math.PI*u)};
     if(k.hands!==undefined){if(hands)lastHands=hands;hands=k.hands;handsAt=k.at}
     if(k.state)for(const n in k.state)state[n]=num(state[n]||0,k.state[n],u);
@@ -88,7 +100,7 @@ function actorState(x,t){
   if(pop!==null)scale*=Math.max(.001,back(clamp((t-pop)/.3)));
   // squash & stretch: stretched in the air, squashed for a moment on landing
   let sx=1,sy=1;if(jy>0){sy=1+Math.min(.12,jy*.12);sx=1-(sy-1)*.5}else{const q=(t-land)/.22;if(q>=0&&q<1){const s=Math.sin(Math.PI*q)*(1-q);sy=1-.28*s;sx=1+.18*s}}
-  return{pos:[pos[0],pos[1]+jy,pos[2]],rot,scale,sx,sy,anim,prev,animAt,face,show,xray,tint,grip,state,hands,handsAt,lastHands};
+  return{pos:[pos[0],pos[1]+jy+(a.type==='person'?hop*.09:0),pos[2]],rot,scale,sx,sy,anim,prev,animAt,face,show,xray,tint,grip,state,hands,handsAt,lastHands,landAt,anti,air,hop};
 }
 // Object held by a character: hands reach (REACH s), lift to the carry point, follow the holder, then `place` it.
 // Returns the object's position and where the holder's hands must be.
@@ -141,12 +153,16 @@ const camAt=t=>{let i=0;while(i+1<cams.length&&cams[i+1].k.at<=t)i++;return camE
 function poseActor(x,s,t){
   const{g,nodes}=x;const dist=u=>{const f=Math.min(x.cum.length-2,Math.max(0,u*60)),i=Math.floor(f);return x.cum[i]+(x.cum[i+1]-x.cum[i])*(f-i)};
   const d=dist(t),sp=(d-dist(Math.max(0,t-.1)))/.1,ph=2*Math.PI*d/(g.userData.stride||2);
-  const blend=clamp((t-s.animAt)/.25);
-  if(blend<1&&g.userData.pose){ // cross-fade between the old and the new pose instead of snapping
-    g.userData.pose(s.prev,t,ph,sp,s.face);const snap=nodes.map(o=>[o.position.clone(),o.quaternion.clone()]);
-    g.userData.pose(s.anim,t,ph,sp,s.face);const p=EASE.sine(blend);
-    nodes.forEach((o,i)=>{const q=o.quaternion.clone();o.quaternion.copy(snap[i][1]).slerp(q,p);o.position.lerpVectors(snap[i][0],o.position.clone(),p)});
+  const blend=clamp((t-s.animAt)/.42),head=g.userData.head;
+  if(t-s.animAt<.5&&g.userData.pose){ // blend from the old pose instead of snapping
+    g.userData.pose(s.prev,t,ph,sp,s.face);const old=nodes.map(o=>[o.position.clone(),o.quaternion.clone()]);
+    g.userData.pose(s.anim,t,ph,sp,s.face);const lead=snap(blend),lag=EASE.sine(clamp((t-s.animAt-.08)/.42));
+    nodes.forEach((o,i)=>{const p=o===head?lag:lead,q=o.quaternion.clone();o.quaternion.copy(old[i][1]).slerp(q,p);o.position.lerpVectors(old[i][0],o.position.clone(),p)});
   }else g.userData.pose?.(s.anim,t,ph,sp,s.face);
+  if(g.userData.motion&&s.anim!=='lie'){
+    const since=t-s.landAt,land=since<0||since>.62?0:since<.07?since/.07:1-EASE.sine((since-.07)/.55); // drop fast, rise slowly
+    g.userData.motion({land,anti:s.anti,air:s.air,hop:s.hop,speed:sp,phase:ph,seed:x.seed,moving:sp>.12,glide:sp>.25&&!s.air&&!['walk','run','push'].includes(s.anim)},t);
+  }
   g.userData.tick?.(t);
 }
 function paint(x,xray,tint){ // x-ray see-through and colour flash use per-actor material clones
@@ -209,6 +225,7 @@ function overlay(o,t){
     el(c+'left:60px;top:250px;border-width:9px 0 0 9px','',s);el(c+'right:60px;top:250px;border-width:9px 9px 0 0','',s);el(c+'left:60px;bottom:420px;border-width:0 0 9px 9px','',s);el(c+'right:60px;bottom:420px;border-width:0 9px 9px 0','',s);
     el('left:100px;top:290px;font:800 46px Poppins;color:#fff;display:flex;align-items:center;gap:16px',`<span style="width:30px;height:30px;border-radius:50%;background:#e8392f;opacity:${Math.floor(t*2)%2?1:.25}"></span>REC`,s);
     el('right:100px;top:290px;font:600 40px Poppins;color:#fff',new Date(Math.floor(age*1000)).toISOString().slice(14,22),s)}
+  else if(o.type==='fade'){const q=clamp(age/(o.dur||.6));el(`inset:0;background:${o.color||'#fffaf0'};opacity:${Math.pow(Math.sin(Math.PI*q),.7).toFixed(3)}`)}
   else if(o.type==='flash')el(`inset:0;background:${o.color||'#fff'};opacity:${(.85*clamp(1-age/(o.dur||.25))).toFixed(3)}`);
   else if(o.type!=='inset')throw new Error('unknown overlay '+o.type);
 }
