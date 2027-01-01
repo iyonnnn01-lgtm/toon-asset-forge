@@ -2,7 +2,7 @@
 import * as THREE from './vendor/three.module.min.js';
 export { THREE };
 export function rng(s=1){return()=>{s=(s*16807)%2147483647;return (s-1)/2147483646}}
-const grad=new THREE.DataTexture(new Uint8Array([110,190,255]),3,1,THREE.RedFormat);grad.needsUpdate=true;
+const grad=new THREE.DataTexture(new Uint8Array([168,222,255]),3,1,THREE.RedFormat);grad.needsUpdate=true;
 const cache=new Map();
 export function mat(color,map=null,extra={}){
   const k=color+'|'+(map?map.uuid:'')+JSON.stringify(extra);
@@ -16,7 +16,10 @@ function canvasTex(draw,rx=1,ry=1,seed=3){
 }
 function blotch(g,r,n,a){for(let i=0;i<n;i++){g.fillStyle=`rgba(0,0,0,${r()*a})`;g.beginPath();g.ellipse(r()*512,r()*512,8+r()*40,4+r()*18,r()*3,0,7);g.fill()}}
 export const tex={
-  grass:(rx=5,ry=5)=>canvasTex((g,r)=>{for(let i=0;i<46;i++){g.fillStyle=`rgba(${r()>.5?'20,90,0':'255,255,200'},${.05+r()*.07})`;g.beginPath();g.ellipse(r()*512,r()*512,30+r()*90,18+r()*55,r()*3,0,7);g.fill()}},rx,ry,21),
+  grass:(rx=5,ry=5)=>canvasTex((g,r)=>{ // faint patches + many short blade strokes, as in the references
+    for(let i=0;i<10;i++){g.fillStyle=`rgba(${r()>.5?'20,90,0':'255,255,200'},${.03+r()*.03})`;g.beginPath();g.ellipse(r()*512,r()*512,40+r()*80,24+r()*50,r()*3,0,7);g.fill()}
+    g.lineCap='round';for(let i=0;i<430;i++){const x=r()*512,y=r()*512,l=5+r()*12,lean=(r()-.5)*5+3;g.strokeStyle=r()>.28?`rgba(25,80,10,${.08+r()*.12})`:`rgba(255,255,190,${.1+r()*.12})`;g.lineWidth=1.6+r()*1.8;g.beginPath();g.moveTo(x,y);g.lineTo(x+lean,y-l);g.stroke()}
+  },rx*2,ry*2,21),
   planks:(rx=1,ry=1)=>canvasTex((g,r)=>{for(let i=0;i<8;i++){g.fillStyle=`rgba(0,0,0,${r()*.14})`;g.fillRect(i*64,0,64,512);g.fillStyle='rgba(0,0,0,.45)';g.fillRect(i*64,0,3,512);g.strokeStyle='rgba(60,20,0,.18)';for(let k=0;k<9;k++){const x=i*64+8+r()*50;g.beginPath();g.moveTo(x,0);g.bezierCurveTo(x+9,170,x-9,340,x,512);g.stroke()}}},rx,ry),
   bricks:(rx=4,ry=4)=>canvasTex((g,r)=>{for(let y=0;y<8;y++)for(let x=-1;x<5;x++){const X=x*128+(y%2)*64;g.fillStyle=`rgba(0,0,0,${r()*.14})`;g.fillRect(X,y*64,128,64);g.strokeStyle='rgba(255,240,220,.8)';g.lineWidth=5;g.strokeRect(X,y*64,128,64)}},rx,ry),
   tiles:(rx=6,ry=6)=>canvasTex((g,r)=>{for(let y=0;y<4;y++)for(let x=0;x<4;x++){g.fillStyle=`rgba(90,50,0,${(x+y)%2?.16:.02+r()*.05})`;g.fillRect(x*128,y*128,128,128);g.strokeStyle='rgba(60,40,20,.35)';g.lineWidth=4;g.strokeRect(x*128,y*128,128,128)}},rx,ry),
@@ -179,7 +182,7 @@ export const props={
   // ---------- characters (original design, realistic mannequin proportions ~7.4 heads) ----------
   person(o={}){
     const g=G(),root=G();g.add(root);
-    const skin=mat(o.skin||'#f0b690'),shirt=mat(o.shirt||'#d9482f',o.plaid?tex.plaid(o.shirt,o.plaid):tex.paint()),sleeveM=o.long?shirt:shirt,pants=mat(o.pants||'#2f4f8c',tex.paint()),shoeM=mat(o.shoe||'#f2f2ee'),hairM=mat(o.hair||'#6a4128'),
+    const skin=mat(o.skin||'#f0b690',null,{emissive:o.skin||'#f0b690',emissiveIntensity:.1}),shirt=mat(o.shirt||'#d9482f',o.plaid?tex.plaid(o.shirt,o.plaid):tex.paint()),sleeveM=o.long?shirt:shirt,pants=mat(o.pants||'#2f4f8c',tex.paint()),shoeM=mat(o.shoe||'#34323a'),hairM=mat(o.hair||'#6a4128'),
       ink=new THREE.MeshBasicMaterial({color:'#2a1a14'});
     const tube=(r0,r1,len)=>{const q=new THREE.CylinderGeometry(r0,r1,len,18);q.translate(0,-len/2,0);return q};
     const torso=G();torso.position.y=.93;root.add(torso);
@@ -262,7 +265,7 @@ export const props={
         a.sh.quaternion.slerp(qs,weights[i]);a.el.quaternion.slerp(new THREE.Quaternion().setFromUnitVectors(down,fore),weights[i]);a.wr.quaternion.identity()}
     };
     // m: {land 0..1, anti 0..1, air 0..1, hop 0..1, speed, phase, seed, moving} added on top of the current pose
-    g.userData.head=head;
+    g.userData.head=head;head.traverse(x=>{x.receiveShadow=false}); // faces stay clean: no hat or hair shadow across them
     g.userData.motion=(m,t)=>{
       const bend=Math.max(m.land,m.anti*.75);
       if(bend>0){legs.forEach(l=>{l.hp.rotation.x-=1.05*bend;l.kn.rotation.x+=1.75*bend;l.an.rotation.x-=.7*bend});root.position.y-=.3*bend;torso.rotation.x+=.34*bend;head.rotation.x-=.18*bend;

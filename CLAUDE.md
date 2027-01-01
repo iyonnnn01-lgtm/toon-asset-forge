@@ -7,6 +7,10 @@ description: Make vertical (1080x1920) explainer shorts in the "continuous 3D to
 
 Self-contained Three.js + Playwright + FFmpeg renderer upgraded with a **modular `.js` asset plugin loader** (`runtime/assets/`) and **GitHub Actions cloud render/QA bridge** (`scripts/gh_forge.sh`, modeled after `render-release`). Works across **20 parallel Claude accounts** using only a transient `GH_TOKEN` (no Anthropic API key, no manual branches or folders). Reply in the user's language (often Indonesian).
 
+## Visual style: `references/style-guide.md`
+Background, lighting, characters, camera, movement, transitions, effects, animation detail and rhythm, measured from the
+references. Run its checklist before rendering.
+
 ## Read first: `references/script-writing.md`, then `references/motion-effects.md`
 Write and lint the script before building the world (`scripts/lint_script.py`).
 It holds the measured output spec (1080x1920 at 60 fps, text sizes, camera timing, loudness) and every actor pose, 3D effect, overlay and SFX name. Read it before writing any `storyboard.json`. `examples/demo_kitchen.json` is a worked example; `examples/fx_gallery.json` shows the effects.

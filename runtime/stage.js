@@ -22,8 +22,8 @@ window.__init=async video=>{
   R=new THREE.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});R.setSize(W,H);R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFShadowMap;document.body.prepend(R.domElement);
   scene=new THREE.Scene();scene.background=new THREE.Color(V.sky||'#93cbe8');
   cam=new THREE.PerspectiveCamera(38,W/H,.1,200);
-  hemi=new THREE.HemisphereLight('#fff6e6','#7d8fa8',1.3);scene.add(hemi);
-  sun=new THREE.DirectionalLight('#fff0d4',2.1);sun.position.set(6,11,7);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-12,right:12,top:12,bottom:-12,far:40});scene.add(sun);
+  hemi=new THREE.HemisphereLight('#fff6e6','#8f93b8',1.85);scene.add(hemi);
+  sun=new THREE.DirectionalLight('#fff0d4',1.55);sun.position.set(6,11,7);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-12,right:12,top:12,bottom:-12,far:40});scene.add(sun);
   // external .js asset modules listed in storyboard.json `assets: [...]`
   for(const entry of V.assets||[]){
     const spec=typeof entry==='string'?{file:entry}:entry,raw=spec.file||spec.id,fname=raw.endsWith('.js')?raw:raw+'.js';
@@ -50,7 +50,7 @@ window.__init=async video=>{
     float no(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
     void main(){
       if(round>0.){vec2 q=abs(v*size-size*.5)-(size*.5-round);if(length(max(q,0.))>round)discard;}
-      vec2 o=px*2.4;float z0=z(v);
+      vec2 o=px*1.5;float z0=z(v);
       float l=z(v-vec2(o.x,0.)),r=z(v+vec2(o.x,0.)),u=z(v+vec2(0.,o.y)),b=z(v-vec2(0.,o.y));
       float de=step(.006,(abs(l+r-2.*z0)+abs(u+b-2.*z0))/z0);
       vec3 n0=texture2D(n,v).xyz;float ne=step(.3,distance(n0,texture2D(n,v+vec2(o.x,0.)).xyz)+distance(n0,texture2D(n,v+vec2(0.,o.y)).xyz));
@@ -58,7 +58,7 @@ window.__init=async video=>{
       vec3 col=mix(texture2D(c,v).rgb,vec3(.0018),e);
       float amt=blur*clamp(abs(z0-focus)/max(focus,1.)*1.6-.25,0.,1.);
       if(amt>.01){vec3 s=col;for(int i=1;i<=14;i++){float a=float(i)*2.39996,rr=sqrt(float(i)/14.)*amt*16.;s+=texture2D(c,v+vec2(cos(a),sin(a))*rr*px).rgb;}col=s/15.;}
-      col=mix(vec3(dot(col,vec3(.299,.587,.114))),col,.84);col*=1.09+.07*no(v*size/34.)+.035*no(v*size/3.);
+      float lum=dot(col,vec3(.299,.587,.114));col=mix(vec3(lum),col,.84+.16*(1.-smoothstep(.06,.4,lum)));col*=1.045+.05*no(v*size/34.)+.022*no(v*size/3.);
       gl_FragColor=vec4(col,1.);
       #include <colorspace_fragment>
     }`});
@@ -263,6 +263,7 @@ window.__seek=t=>{
   world?.userData?.tick?.(t);
   const c=camAt(t);cam.position.set(c.pos[0]+Math.sin(t*.8)*.008,c.pos[1]+Math.sin(t*1.1+1)*.007,c.pos[2]);cam.fov=c.fov;cam.updateProjectionMatrix();cam.lookAt(...c.look);
   for(const s of V.fx||[])if(s.type==='shake'&&t>=s.at&&t<s.at+(s.dur||.5)){const k=(s.amp||.09)*(1-(t-s.at)/(s.dur||.5));cam.position.x+=Math.sin(t*71)*k;cam.position.y+=Math.sin(t*89+2)*k;cam.rotation.z+=Math.sin(t*57)*k*.12}
+  for(const o of V.overlays||[])if((o.type==='tag'||o.type==='title')&&o.punch!==false){const q=(t-o.at)/.42;if(q>=0&&q<1){cam.fov*=1-(o.punch||.055)*Math.sin(Math.PI*Math.pow(q,.6))*(1-q*.5);cam.updateProjectionMatrix()}}
   cam.updateMatrixWorld();
   // keep the hero whole: if they are half out of frame, turn toward them (fades out for deliberate detail shots)
   const hero=V.hero&&actorBy(V.hero);if(hero&&hero.g.visible){
@@ -274,7 +275,7 @@ window.__seek=t=>{
     if(h.z<1&&over>0&&w>0){cam.rotateX(Math.atan(over*Math.tan(cam.fov*Math.PI/360))*w);cam.updateMatrixWorld()}}
   for(const e of effects){const tau=t-e.s.at,on=tau>=0&&tau<(e.s.dur??1e9);e.obj.visible=on;if(on){e.obj.position.copy(anchor(e.s,t));e.update(tau,t,cam)}}
   const night=(V.night||[]).reduce((m,[a,b,k=1])=>Math.max(m,k*clamp((t-a)/.4)*clamp((b-t)/.4)),0);
-  vig.style.opacity=night;hemi.intensity=1.38-night*.55;sun.intensity=2.15-night*1.35;
+  vig.style.opacity=night;hemi.intensity=1.85-night*.8;sun.intensity=1.6-night*.95;
   scene.background.set(V.sky||'#93cbe8').lerp(new THREE.Color('#2a3766'),night);
   pass(cam,main,0,c.blur,Math.hypot(c.pos[0]-c.look[0],c.pos[1]-c.look[1],c.pos[2]-c.look[2]));
   ov.innerHTML='';

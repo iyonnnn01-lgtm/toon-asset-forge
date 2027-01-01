@@ -6,7 +6,7 @@ The references are another creator's work: study technique only; never commit th
 
 ## Where things are
 - Engine: `runtime/` (stage.js camera/actors/overlays, kit.js rig, fx.js effects, assets/).
-- Authoring guides: `CLAUDE.md`, then `references/script-writing.md` and `references/motion-effects.md`.
+- Authoring guides: `CLAUDE.md`, then `references/style-guide.md`, `script-writing.md`, `motion-effects.md`.
 - Tools: `scripts/words_from_vo.py` (time a real voiceover), `qa.py`, `lint_script.py`, `check_spec.py`, `gh_forge.sh`.
 - Worked examples: `examples/demo_drum.json` (104 s, real voiceover, build-up), `demo_nyamuk.json`, `demo_kitchen.json`.
 - Skill package: `skill-releases/bruhtester_v2.skill` (rebuild after changes; release with the Release workflow).
